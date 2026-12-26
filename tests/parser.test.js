@@ -483,6 +483,189 @@ test('VoiceEngine FFT voiceprint separates distinct synthetic speaker spectra', 
   assert.ok(sameSim > diffSim + 0.15, `Expected same (${sameSim}) >> diff (${diffSim})`);
 });
 
+/* ---- V3: 100% Pure English commands ---- */
+test('EN credit: "Add 200 rupees credit to Alex" -> add_udhaar, 200, Alex', () => {
+  const res = parse('Add 200 rupees credit to Alex');
+  assert.strictEqual(res.length, 1);
+  assert.strictEqual(res[0].intent, 'add_udhaar');
+  assert.strictEqual(res[0].amount, 200);
+  assert.strictEqual(res[0].newName, 'Alex');
+});
+
+test('EN credit: "Alex credit 200" -> add_udhaar, 200, Alex', () => {
+  const res = parse('Alex credit 200');
+  assert.strictEqual(res[0].intent, 'add_udhaar');
+  assert.strictEqual(res[0].amount, 200);
+  assert.strictEqual(res[0].newName, 'Alex');
+});
+
+test('EN due: "Mark 150 due for Priya" -> add_udhaar, 150, Priya Nair', () => {
+  const res = parse('Mark 150 due for Priya');
+  assert.strictEqual(res[0].intent, 'add_udhaar');
+  assert.strictEqual(res[0].amount, 150);
+  assert.strictEqual(res[0].customers[0].name, 'Priya Nair');
+});
+
+test('EN due: "200 due from Ramesh" -> add_udhaar, 200, Ramesh (ambiguous)', () => {
+  const res = parse('200 due from Ramesh');
+  assert.strictEqual(res[0].intent, 'add_udhaar');
+  assert.strictEqual(res[0].amount, 200);
+  assert.strictEqual(res[0].customers.length, 2);
+});
+
+test('EN payment: "Alex paid 500" -> record_payment, 500, Alex', () => {
+  const res = parse('Alex paid 500');
+  assert.strictEqual(res[0].intent, 'record_payment');
+  assert.strictEqual(res[0].amount, 500);
+  assert.strictEqual(res[0].newName, 'Alex');
+});
+
+test('EN payment: "Received 300 from Priya" -> record_payment, 300, Priya Nair', () => {
+  const res = parse('Received 300 from Priya');
+  assert.strictEqual(res[0].intent, 'record_payment');
+  assert.strictEqual(res[0].amount, 300);
+  assert.strictEqual(res[0].customers[0].name, 'Priya Nair');
+});
+
+test('EN payment: "Priya payment 300" & "Record payment 250 for Suresh"', () => {
+  const r1 = parse('Priya payment 300');
+  assert.strictEqual(r1[0].intent, 'record_payment');
+  assert.strictEqual(r1[0].amount, 300);
+  assert.strictEqual(r1[0].customers[0].name, 'Priya Nair');
+
+  const r2 = parse('Record payment 250 for Suresh');
+  assert.strictEqual(r2[0].intent, 'record_payment');
+  assert.strictEqual(r2[0].amount, 250);
+  assert.strictEqual(r2[0].customers[0].name, 'Suresh Patil');
+});
+
+test('EN stock in: "Add 10 packets of milk to stock" & "Restock 5 kg sugar"', () => {
+  const r1 = parse('Add 10 packets of milk to stock');
+  assert.strictEqual(r1[0].intent, 'add_stock');
+  assert.strictEqual(r1[0].qty, 10);
+  assert.strictEqual(r1[0].unit, 'packet');
+  assert.strictEqual(r1[0].item.name, 'Doodh (Milk)');
+  assert.strictEqual(r1[0].newItem, '');
+
+  const r2 = parse('Restock 5 kg sugar');
+  assert.strictEqual(r2[0].intent, 'add_stock');
+  assert.strictEqual(r2[0].qty, 5);
+  assert.strictEqual(r2[0].unit, 'kg');
+  assert.strictEqual(r2[0].item.name, 'Cheeni (Sugar)');
+});
+
+test('EN stock out: "Remove 2 packets of milk", "Sold 1 kg rice", "Deduct 3 bottles of oil"', () => {
+  const r1 = parse('Remove 2 packets of milk');
+  assert.strictEqual(r1[0].intent, 'deduct_stock');
+  assert.strictEqual(r1[0].qty, 2);
+  assert.strictEqual(r1[0].unit, 'packet');
+  assert.strictEqual(r1[0].item.name, 'Doodh (Milk)');
+
+  const r2 = parse('Sold 1 kg rice');
+  assert.strictEqual(r2[0].intent, 'deduct_stock');
+  assert.strictEqual(r2[0].qty, 1);
+  assert.strictEqual(r2[0].unit, 'kg');
+  assert.strictEqual(r2[0].item.name, 'Basmati Chawal (Rice)');
+
+  const r3 = parse('Deduct 3 bottles of oil');
+  assert.strictEqual(r3[0].intent, 'deduct_stock');
+  assert.strictEqual(r3[0].qty, 3);
+  assert.strictEqual(r3[0].unit, 'bottle');
+  assert.strictEqual(r3[0].item.name, 'Sunflower Tel (Oil)');
+});
+
+test('EN history: "Show Alex\'s balance", "Check balance for Priya", "Alex history"', () => {
+  const r1 = parse("Show Alex's balance");
+  assert.strictEqual(r1[0].intent, 'check_history');
+  assert.strictEqual(r1[0].newName, 'Alex');
+
+  const r2 = parse('Check balance for Priya');
+  assert.strictEqual(r2[0].intent, 'check_history');
+  assert.strictEqual(r2[0].customers[0].name, 'Priya Nair');
+
+  const r3 = parse('Alex history');
+  assert.strictEqual(r3[0].intent, 'check_history');
+  assert.strictEqual(r3[0].newName, 'Alex');
+});
+
+test('EN reminder: "Send reminder to Sunita" & "Remind Priya on WhatsApp"', () => {
+  const r1 = parse('Send reminder to Sunita');
+  assert.strictEqual(r1[0].intent, 'send_reminder');
+  assert.strictEqual(r1[0].customers[0].name, 'Sunita Devi');
+
+  const r2 = parse('Remind Priya on WhatsApp');
+  assert.strictEqual(r2[0].intent, 'send_reminder');
+  assert.strictEqual(r2[0].customers[0].name, 'Priya Nair');
+});
+
+/* ---- V3: VoiceEngine synchronous local SpeechRecognition verification ---- */
+test('VoiceEngine local start() calls rec.start() synchronously with zero getUserMedia conflict', () => {
+  let recStartedSync = false;
+  let gumCalled = false;
+  let lastRec = null;
+  let errors = [];
+
+  class MockSR {
+    constructor() {
+      this.lang = '';
+      this.interimResults = false;
+      this.maxAlternatives = 1;
+      this.continuous = false;
+      lastRec = this;
+    }
+    start() { recStartedSync = true; }
+    stop() { this.onend && this.onend(); }
+    abort() {}
+  }
+
+  const prevWindow = global.window;
+  const prevNavDesc = Object.getOwnPropertyDescriptor(global, 'navigator');
+  global.window = { SpeechRecognition: MockSR, addEventListener: () => {} };
+  Object.defineProperty(global, 'navigator', {
+    configurable: true,
+    value: {
+      userAgent: 'Mozilla/5.0 Chrome/130.0',
+      mediaDevices: { getUserMedia: () => { gumCalled = true; return Promise.reject(new Error('should not call')); } }
+    }
+  });
+
+  try {
+    VoiceEngine.setMode('local');
+    VoiceEngine.setLockEnabled(false);
+    VoiceEngine.setLang('auto');
+    VoiceEngine.configure({ onError: err => errors.push(err) });
+
+    // Start synchronously with uiLang: 'en'
+    VoiceEngine.start({ uiLang: 'en' });
+    assert.strictEqual(recStartedSync, true, 'rec.start() must be called synchronously inside start()');
+    assert.strictEqual(gumCalled, false, 'getUserMedia must NOT be called in pure local mode');
+    assert.strictEqual(lastRec.lang, 'en-IN', 'auto lang should pick en-IN when uiLang is en');
+    assert.strictEqual(VoiceEngine.getState(), 'listening');
+
+    // no-speech must emit friendly recoverable error and return to idle
+    lastRec.onerror({ error: 'no-speech' });
+    assert.strictEqual(VoiceEngine.getState(), 'idle');
+    assert.strictEqual(errors.length, 1);
+    assert.strictEqual(errors[0].code, 'no_speech');
+    assert.strictEqual(errors[0].recoverable, true);
+
+    // not-allowed must emit lock-icon guidance
+    errors = [];
+    VoiceEngine.start({ uiLang: 'hi' });
+    assert.strictEqual(lastRec.lang, 'hi-IN', 'auto lang should pick hi-IN when uiLang is hi');
+    lastRec.onerror({ error: 'not-allowed' });
+    assert.strictEqual(VoiceEngine.getState(), 'error');
+    assert.ok(errors[0].message.includes('lock icon'), `Expected lock icon guidance, got: ${errors[0].message}`);
+
+    VoiceEngine.reset();
+  } finally {
+    if (prevWindow === undefined) delete global.window;
+    else global.window = prevWindow;
+    if (prevNavDesc) Object.defineProperty(global, 'navigator', prevNavDesc);
+    else delete global.navigator;
+  }
+});
+
 console.log('\n' + '='.repeat(42));
 console.log(`Results: ${passed} passed, ${failed} failed (total ${passed + failed})`);
 if (failed > 0) process.exit(1);

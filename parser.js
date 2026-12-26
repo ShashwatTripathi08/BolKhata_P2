@@ -164,7 +164,7 @@
   });
 
   const CUR = new Set([
-    'rupaye', 'rupees', 'rupay', 'rupaiye', 'rupye', 'rupe', 'rupey',
+    'rupaye', 'rupees', 'rupee', 'rupay', 'rupaiye', 'rupye', 'rupe', 'rupey',
     'rupya', 'rupaya', 'rupaiyya', 'rs', 'inr', 'paisa', 'paise', 'bux', 'bucks'
   ]);
 
@@ -181,15 +181,16 @@
     'udhaar udhar udhari likho likh likhiye likhdo add baki baaki bakaya khata khate ' +
     'account acct de diya diye liya liye jama vasool wasool vasooli paid pay payment ' +
     'bhar bhara clear settle settled wapas vapas chuka chukaya chukta kam minus ' +
-    'nikal nikalo nikaldo bech becha beche becho sold deduct ghata ghatao hata hatao ' +
+    'nikal nikalo nikaldo bech becha beche becho sold deduct subtract remove ghata ghatao hata hatao ' +
     'stock inventory godown maal se aaya aayi aaye restock inward outward hisaab hisab ' +
     'balance statement history ledger total kitna kitne kitni batao dikhao dikha ' +
     'reminder remind bhej bhejo bhejdo bhejna whatsapp msg message bill receipt notify send ' +
-    'mein me mai ke ka ki ko ne par pe ho hua hui hue hai hain tha the thi to in from for ' +
-    'of on the a an my mera mere meri apna apne apni kar karo kiye kiya kare kardo karde ' +
+    'mark due record received receive collect collected show check view put move take out owe owes used ' +
+    'mein me mai ke ka ki ko ne par pe ho hua hui hue hai hain tha the thi to into onto in from for ' +
+    'of on at by with the a an my mera mere meri apna apne apni kar karo kiye kiya kare kardo karde ' +
     'kijiye kariye dijiye dal daal dalo daalo rakh rakho jod jodo mila mile mili mil ' +
     'gaya gayi gaye aa badha badhao increase plus naya nayi naye new customer grahak party ' +
-    'saaman saman item items cheez rupaye rupees rupay rupaiye rupya rupaya rupye rupe rupey ' +
+    'saaman saman item items cheez rupaye rupees rupee rupay rupaiye rupya rupaya rupye rupe rupey ' +
     'rs inr paisa paise please pls plz zara jara bhaiya bhai ji sir madam wala wali wale ' +
     'ek abhi aaj kal parso cash upi gpay phonepe paytm online chahiye credit debit ' +
     'iska iske iski isko isne uska uske uski usko usne usi unka unke unki unko unhone unhi ' +
@@ -202,19 +203,19 @@
     ['send_reminder', /\b(?:reminder|remind|whatsapp|notify)\b|\b(?:bill|message|msg|reminder)\s+(?:bhej|bhejo|bhejdo|bhejna|send|karo|kar|dalo|daalo)\b|\bsend\s+(?:a\s+)?(?:bill|reminder|message|msg|whatsapp)\b|\byaad\s+dila/],
 
     /* 2. Account history / balance lookup (NOT bare "200 rupaye baki hai") */
-    ['check_history', /\b(?:hisaab|hisab|balance|statement|history|ledger|kitna|kitne|kitni|batao|dikhao|dikha)\b/],
+    ['check_history', /\b(?:hisaab|hisab|balance|statement|history|ledger|kitna|kitne|kitni|batao|dikhao|dikha|show|check|view)\b/],
 
     /* 3. Explicit stock IN (must run BEFORE generic /\badd\b/ and before payment!) */
-    ['add_stock', /\bstock\s+(?:me|mein|m|mai)?\s*(?:add|dal|daal|dalo|daalo|rakh|rakho|jod|jodo|bhar|bhara|bhardo|chada|chadha|badha|badhao|plus|increase)\b|\b(?:add|dal|daal|dalo|daalo|rakh|rakho|jod|jodo|bhar|bhara)\s+(?:karo|kar|do|de|dijiye|kardo)?\s*(?:in\s+|to\s+|into\s+)?stock\b|\b(?:add|restock|inward)\s+stock\b|\bstock\s+add\b|\b(?:restock|inward|mangwaya|khareeda|kharida|bhara)\b|\bgodown\s+(?:me|mein)\b|\binventory\s+(?:me|mein)?\s*(?:add|dal|daal|update)\b/],
+    ['add_stock', /\bstock\s+(?:me|mein|m|mai)?\s*(?:add|dal|daal|dalo|daalo|rakh|rakho|jod|jodo|bhar|bhara|bhardo|chada|chadha|badha|badhao|plus|increase)\b|\b(?:add|put|move|dal|daal|dalo|daalo|rakh|rakho|jod|jodo|bhar|bhara)\b(?:\s+[\p{L}\p{N}.\-]+){0,6}\s+(?:to|in|into)\s+stock\b|\b(?:add|restock|inward)\s+stock\b|\bstock\s+add\b|\b(?:restock|inward|mangwaya|khareeda|kharida|bhara)\b|\bgodown\s+(?:me|mein)\b|\binventory\s+(?:me|mein)?\s*(?:add|dal|daal|update)\b/u],
 
     /* 4. Explicit stock OUT (must run BEFORE generic "diya" because of "bech diya"!) */
-    ['deduct_stock', /\bstock\s+(?:me|mein)?\s*se\b|\bstock\s+(?:kam|minus|ghata|ghatao|hata|hatao|nikal|nikalo|deduct)\b|\b(?:kam|minus|nikal|nikalo|nikaldo|bech|becha|beche|becho|sold|deduct|ghata|ghatao|hata|hatao|use\s+hua)\b/],
+    ['deduct_stock', /\bstock\s+(?:me|mein)?\s*se\b|\bstock\s+(?:kam|minus|ghata|ghatao|hata|hatao|nikal|nikalo|deduct|remove|subtract)\b|\b(?:kam|minus|nikal|nikalo|nikaldo|bech|becha|beche|becho|sold|deduct|remove|subtract|take\s+out|ghata|ghatao|hata|hatao|use\s+hua)\b/],
 
     /* 5. Explicit payment reversal/settlement phrase ("wapas de diya") before generic "de diya" */
-    ['record_payment', /\bwapas\s+(?:de\s+diya|de\s+diye|diya|diye|mila|mile|kiya|kiye|kar|karo|aaya|aaye)\b|\b(?:jama|vasool|wasool|vasooli|paid|payment|pay\s+kiya|chukta|chukaya|chuka\s+diya|settle|settled|clear|receipt|received)\b|\b(?:cash|upi|gpay|phonepe|paytm|online)\s+(?:de\s+)?(?:diya|diye|kiya|kiye|mila|mile|paid|aaya|aaye)\b/],
+    ['record_payment', /\bwapas\s+(?:de\s+diya|de\s+diye|diya|diye|mila|mile|kiya|kiye|kar|karo|aaya|aaye)\b|\b(?:jama|vasool|wasool|vasooli|paid|pay|payment|record\s+payment|pay\s+kiya|chukta|chukaya|chuka\s+diya|settle|settled|clear|receipt|received|collected)\b|\b(?:cash|upi|gpay|phonepe|paytm|online)\s+(?:de\s+)?(?:diya|diye|kiya|kiye|mila|mile|paid|aaya|aaye)\b/],
 
-    /* 6. Explicit UDHAAR BEFORE generic "diya" (fixes "udhaar diya" -> record_payment!) */
-    ['add_udhaar', /\b(?:udhaar|udhar|udhari)\b|\bde\s+diya\b|\b(?:mere\s+)?khat[ae]\s+(?:me|mein|m|mai)\b|\b(?:baki|baaki|bakaya)\b|\b(?:likho|likh|likhiye|likhdo|chada|chadha)\b|\b(?:add|jod|jodo)\b|\bdebit\b|\bon\s+credit\b/],
+    /* 6. Explicit UDHAAR / CREDIT / DUE BEFORE generic "diya" (fixes "udhaar diya" -> record_payment!) */
+    ['add_udhaar', /\b(?:udhaar|udhar|udhari|credit|due|owes?)\b|\bde\s+diya\b|\b(?:mere\s+)?khat[ae]\s+(?:me|mein|m|mai)\b|\b(?:baki|baaki|bakaya)\b|\b(?:likho|likh|likhiye|likhdo|chada|chadha)\b|\b(?:add|jod|jodo)\b|\bdebit\b/],
 
     /* 7. Generic payment verbs (only reached if NOT udhaar / NOT stock / NOT reminder) */
     ['record_payment', /\b(?:diya|diye|bhar|bhardo|wapas|vapas|mil\s+gaya|mil\s+gaye|mila|mile)\b/],
@@ -382,6 +383,7 @@
   /* ---- Normalization & fuzzy similarity ---- */
   function norm(s) {
     return s.toLowerCase()
+      .replace(/['’]s\b/g, '')
       .replace(/₹\s*(\d+(?:\.\d+)?)/g, '$1 rupaye ')
       .replace(/\b(\d+(?:\.\d+)?)\s*k\b/g, (_, n) => (parseFloat(n) * 1000) + ' ')
       .replace(/\brs\.?\s*(\d+(?:\.\d+)?)/g, '$1 rupaye ')

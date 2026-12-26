@@ -585,8 +585,12 @@
   let lastTranscript = '';
   let lastAlts = [];
   let noiseFloor = 0.014;
+  let lastRms = 0;
+  let localSpeechActive = false;
+  let localSpeechPulseAt = 0;
+  let errorHandled = false;
   let hangoverUntil = 0;
-  let contextData = { customers: [], items: [] };
+  let contextData = { customers: [], items: [], uiLang: 'en' };
 
   function setState(next, meta) {
     if (!STATES.includes(next)) return;
@@ -597,6 +601,8 @@
   }
 
   function releaseHardware() {
+    localSpeechActive = false;
+    lastRms = 0;
     if (rafId != null && typeof cancelAnimationFrame === 'function') {
       cancelAnimationFrame(rafId);
       rafId = null;
@@ -630,6 +636,11 @@
         r.onresult = null;
         r.onerror = null;
         r.onend = null;
+        r.onaudiostart = null;
+        r.onsoundstart = null;
+        r.onspeechstart = null;
+        r.onspeechend = null;
+        r.onsoundend = null;
         r.abort();
       } catch (_) {}
     }
@@ -718,6 +729,7 @@
       if (state !== 'listening' && state !== 'calibrating') return;
 
       const m = computeAudioMetrics();
+      lastRms = Math.max(lastRms * 0.85, m.rms);
       const vadThreshold = Math.max(0.018, noiseFloor * 2.4);
       const rawSpeaking = m.rms > vadThreshold && m.speechBand > 0.08;
       const now = Date.now();
@@ -731,6 +743,39 @@
         snr,
         speaking,
         bands: m.bands
+      });
+
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startLocalLevelLoop(mySession) {
+    if (typeof requestAnimationFrame !== 'function') return;
+    const tick = ts => {
+      if (mySession !== sessionId || state !== 'listening') return;
+      const now = Date.now();
+      const pulse = Math.max(0, 1 - (now - localSpeechPulseAt) / 650);
+      const active = localSpeechActive || pulse > 0.05;
+      const baseWave = 0.14 + 0.05 * Math.sin(ts / 320);
+      const speechWave = 0.44 + 0.24 * Math.abs(Math.sin(ts / 110)) + 0.16 * Math.abs(Math.sin(ts / 67));
+      const level = Math.min(0.95, active ? Math.max(speechWave * (localSpeechActive ? 1 : pulse), baseWave) : baseWave);
+
+      const bands = [];
+      for (let b = 0; b < 16; b++) {
+        const w = active
+          ? Math.max(0.12, Math.min(0.95, level * (0.62 + 0.38 * Math.abs(Math.sin(ts / 140 + b * 0.55)))))
+          : Math.max(0.06, Math.min(0.28, baseWave * (0.7 + 0.3 * Math.sin(ts / 420 + b * 0.45))));
+        bands.push(+w.toFixed(3));
+      }
+
+      emit('onLevel', +level.toFixed(3), {
+        rms: +(level * 0.15).toFixed(4),
+        noiseFloor: +noiseFloor.toFixed(4),
+        snr: active ? 4.5 : 1.1,
+        speaking: active,
+        simulated: true,
+        bands
       });
 
       rafId = requestAnimationFrame(tick);
@@ -1274,55 +1319,187 @@
     });
   }
 
-  /* ---- Core Start / Stop / Cancel ---- */
-  async function start(opts = {}) {
-    if (opts.customers || opts.items) {
-      contextData = {
-        customers: opts.customers || contextData.customers,
-        items: opts.items || contextData.items
-      };
+  /* ---- Helper: resolve BCP-47 speech language ---- */
+  function resolveSpeechLang(opts) {
+    if (opts && (opts.lang === 'en-IN' || opts.lang === 'hi-IN')) return opts.lang;
+    if (cfg.lang === 'auto') {
+      const hint = (opts && opts.uiLang) || contextData.uiLang || 'en';
+      return hint === 'en' ? 'en-IN' : 'hi-IN';
     }
+    return cfg.lang || 'hi-IN';
+  }
 
-    if (state === 'calibrating' || state === 'listening') return;
-    if (state === 'processing') return;
+  /* ---- Helper: attach SpeechRecognition with clear error & level hooks ---- */
+  function attachSpeechRecognition(mySession, caps, opts, dualCapture) {
+    const SR = (typeof window !== 'undefined') && (window.SpeechRecognition || window.webkitSpeechRecognition);
+    if (!SR) return null;
 
-    try {
-      if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
-    } catch (_) {}
+    const rec = new SR();
+    rec.lang = resolveSpeechLang(opts);
+    rec.interimResults = true;
+    rec.maxAlternatives = 5;
+    // Avoid hung onend & duplicate utterances on Android/iOS Chrome
+    rec.continuous = !caps.isMobile;
 
-    const mySession = ++sessionId;
-    cancelRequested = false;
-    stopRequested = false;
-    lastTranscript = '';
-    lastAlts = [];
-    startedAt = Date.now();
+    rec.onaudiostart = () => {
+      if (mySession !== sessionId) return;
+      localSpeechPulseAt = Date.now();
+    };
+    rec.onsoundstart = () => {
+      if (mySession !== sessionId) return;
+      localSpeechActive = true;
+      localSpeechPulseAt = Date.now();
+    };
+    rec.onspeechstart = () => {
+      if (mySession !== sessionId) return;
+      localSpeechActive = true;
+      localSpeechPulseAt = Date.now();
+    };
+    rec.onspeechend = () => {
+      if (mySession !== sessionId) return;
+      localSpeechActive = false;
+    };
+    rec.onsoundend = () => {
+      if (mySession !== sessionId) return;
+      localSpeechActive = false;
+    };
 
-    const caps = detectCapabilities();
-    const useCloudAudio = (cfg.mode === 'sarvam' && cfg.sarvamKey) || (cfg.mode === 'gemini' && cfg.geminiKey);
-    const needRecorder = useCloudAudio || (cfg.lockEnabled && Boolean(readVoiceprint()));
+    rec.onresult = ev => {
+      if (mySession !== sessionId || cancelRequested) return;
+      localSpeechActive = true;
+      localSpeechPulseAt = Date.now();
+      const alts = [];
+      for (let k = 0; k < 5; k++) {
+        const parts = [];
+        for (let i = 0; i < ev.results.length; i++) {
+          const r = ev.results[i];
+          parts.push(((r[k] || r[0]) && (r[k] || r[0]).transcript) || '');
+        }
+        const joined = parts.join(' ').trim();
+        if (joined) alts.push(joined);
+      }
+      if (alts.length) {
+        lastAlts = alts;
+        lastTranscript = alts[0];
+        const lastRes = ev.results[ev.results.length - 1];
+        emit('onTranscript', lastTranscript, {
+          isFinal: Boolean(lastRes && lastRes.isFinal),
+          alternatives: alts,
+          lang: rec.lang,
+          source: 'local'
+        });
+      }
+    };
 
-    // Avoid dual mic conflict on mobile / Safari when running pure local Web Speech
-    const skipAnalyserForMobileSR = !needRecorder && (caps.isMobile || caps.isSafari) && caps.speechRecognition;
-
-    if (!useCloudAudio && !caps.speechRecognition && !needRecorder) {
-      setState('error', { code: 'unsupported' });
+    rec.onerror = ev => {
+      if (mySession !== sessionId) return;
+      const code = ev.error || 'speech_error';
+      if (code === 'no-speech') {
+        if (dualCapture && lastRms > 0.02) {
+          emit('onError', {
+            code: 'no_speech',
+            message: 'Mic hears audio, but browser speech could not catch words — speak clearly or switch to Cloud STT.',
+            recoverable: true
+          });
+        } else {
+          emit('onError', {
+            code: 'no_speech',
+            message: "Didn't hear anything — tap the mic and speak clearly.",
+            recoverable: true
+          });
+        }
+        errorHandled = true;
+        releaseHardware();
+        setState('idle');
+        return;
+      }
+      if (code === 'aborted') {
+        if (!cancelRequested && !stopRequested && !errorHandled) {
+          errorHandled = true;
+          emit('onError', {
+            code: 'aborted',
+            message: 'Voice capture was interrupted — tap the mic to try again.',
+            recoverable: true
+          });
+          releaseHardware();
+          setState('idle');
+        }
+        return;
+      }
+      if (code === 'not-allowed' || code === 'service-not-allowed') {
+        errorHandled = true;
+        cancelRequested = true;
+        releaseHardware();
+        setState('error', { code });
+        emit('onError', {
+          code,
+          message: 'Microphone permission blocked. Click the lock icon in your browser address bar to allow Microphone access.',
+          recoverable: false
+        });
+        return;
+      }
+      if (code === 'audio-capture') {
+        errorHandled = true;
+        releaseHardware();
+        setState('error', { code });
+        emit('onError', {
+          code,
+          message: 'No microphone found or another app is using it.',
+          recoverable: true
+        });
+        return;
+      }
+      if (code === 'network') {
+        errorHandled = true;
+        releaseHardware();
+        setState('error', { code });
+        emit('onError', {
+          code,
+          message: 'Speech service needs an internet connection — check your network or type the command.',
+          recoverable: true
+        });
+        return;
+      }
       emit('onError', {
-        code: 'unsupported',
-        message: 'Speech recognition is not supported in this browser. Use typing or demo chips.',
+        code,
+        message: `Microphone error: ${code}`,
         recoverable: true
       });
-      return;
-    }
+    };
 
+    rec.onend = () => {
+      if (mySession !== sessionId) return;
+      if (errorHandled || cancelRequested) {
+        releaseHardware();
+        if (state !== 'error' && state !== 'idle') setState('idle');
+        return;
+      }
+      if (stopRequested || state === 'listening') {
+        if (stopFlushTimer) { clearTimeout(stopFlushTimer); stopFlushTimer = null; }
+        if (mediaRecorder) {
+          stopRecorderAndGetBlob().then(blob => {
+            finalizeCapture(mySession, blob, lastAlts, lastTranscript);
+          });
+        } else {
+          // Pure local mode: finalize immediately with the last captured transcript/alts
+          finalizeCapture(mySession, null, lastAlts, lastTranscript);
+        }
+      }
+    };
+
+    return rec;
+  }
+
+  /* ---- Async Capture Path (Cloud STT/LLM or active Owner Voiceprint Lock) ---- */
+  async function startAsyncCapture(opts, mySession, caps, useCloudAudio, needRecorder) {
     try {
       let micStream = null;
-      if (caps.getUserMedia && !skipAnalyserForMobileSR) {
+      if (caps.getUserMedia) {
         try {
           micStream = await acquireMicStream();
           ensureAnalyser(micStream);
         } catch (micErr) {
           if (needRecorder || useCloudAudio) throw micErr;
-          // In pure local mode, continue with Web Speech even if analyser stream is busy
           micStream = null;
         }
       }
@@ -1333,7 +1510,6 @@
         return;
       }
 
-      // 1. Optional adaptive noise-floor calibration
       if (cfg.autoCalibrate && analyser) {
         setState('calibrating');
         await runNoiseCalibration(cfg.calibrationMs, mySession);
@@ -1344,91 +1520,30 @@
         }
       }
 
-      setState('listening', { lang: cfg.lang, mode: cfg.mode });
+      setState('listening', { lang: resolveSpeechLang(opts), mode: cfg.mode });
       startLevelLoop(mySession);
 
-      // 2. Attach MediaRecorder to the SINGLE mic stream when needed (cloud STT or voiceprint lock)
       if (needRecorder && micStream) {
         startMediaRecorderOnStream(micStream);
       }
 
-      // 3. Safety timeout so mic never stays stuck open indefinitely
       maxTimer = setTimeout(() => {
         if (mySession === sessionId && state === 'listening') {
           stop({ cancel: false });
         }
       }, cfg.maxListenMs);
 
-      // 4. Start Web Speech Recognition (local mode, or fallback preview alongside cloud mode when non-mobile)
+      // Start SpeechRecognition as preview/fallback when not conflicting on mobile/Safari
       const shouldStartSR = caps.speechRecognition && (!useCloudAudio || (!caps.isMobile && !caps.isSafari && !micStream));
       if (shouldStartSR) {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        const rec = new SR();
-        rec.lang = cfg.lang === 'auto' ? 'hi-IN' : cfg.lang;
-        rec.interimResults = true;
-        rec.maxAlternatives = 5;
-        rec.continuous = true;
-
-        rec.onresult = ev => {
-          if (mySession !== sessionId || cancelRequested) return;
-          const alts = [];
-          for (let k = 0; k < 5; k++) {
-            const parts = [];
-            for (let i = 0; i < ev.results.length; i++) {
-              const r = ev.results[i];
-              parts.push(((r[k] || r[0]) && (r[k] || r[0]).transcript) || '');
-            }
-            const joined = parts.join(' ').trim();
-            if (joined) alts.push(joined);
+        const rec = attachSpeechRecognition(mySession, caps, opts, Boolean(micStream));
+        if (rec) {
+          speechRec = rec;
+          try {
+            rec.start();
+          } catch (startErr) {
+            if (!needRecorder) throw startErr;
           }
-          if (alts.length) {
-            lastAlts = alts;
-            lastTranscript = alts[0];
-            emit('onTranscript', lastTranscript, {
-              isFinal: Boolean(ev.results[ev.results.length - 1] && ev.results[ev.results.length - 1].isFinal),
-              alternatives: alts,
-              lang: rec.lang,
-              source: 'local'
-            });
-          }
-        };
-
-        rec.onerror = ev => {
-          if (mySession !== sessionId) return;
-          const code = ev.error || 'speech_error';
-          if (code === 'no-speech' || code === 'aborted') return;
-          emit('onError', {
-            code,
-            message: `Microphone error: ${code}`,
-            recoverable: code !== 'not-allowed' && code !== 'service-not-allowed'
-          });
-          if (code === 'not-allowed' || code === 'service-not-allowed') {
-            cancelRequested = true;
-            releaseHardware();
-            setState('error', { code });
-          }
-        };
-
-        rec.onend = () => {
-          if (mySession !== sessionId) return;
-          if (cancelRequested) {
-            releaseHardware();
-            setState('idle');
-            return;
-          }
-          if (stopRequested || state === 'listening') {
-            if (stopFlushTimer) { clearTimeout(stopFlushTimer); stopFlushTimer = null; }
-            stopRecorderAndGetBlob().then(blob => {
-              finalizeCapture(mySession, blob, lastAlts, lastTranscript);
-            });
-          }
-        };
-
-        speechRec = rec;
-        try {
-          rec.start();
-        } catch (startErr) {
-          if (!needRecorder) throw startErr;
         }
       }
     } catch (err) {
@@ -1438,11 +1553,85 @@
       emit('onError', {
         code,
         message: code === 'permission_denied'
-          ? 'Microphone permission denied. Please allow mic access in browser settings.'
+          ? 'Microphone permission blocked. Click the lock icon in your browser address bar to allow Microphone access.'
           : (err.message || 'Could not start microphone'),
-        recoverable: true
+        recoverable: code !== 'permission_denied'
       });
     }
+  }
+
+  /* ---- Core Start (SYNCHRONOUS in local mode to preserve user gesture & avoid mic lock!) ---- */
+  function start(opts = {}) {
+    if (opts.customers || opts.items || opts.uiLang) {
+      contextData = {
+        customers: opts.customers || contextData.customers,
+        items: opts.items || contextData.items,
+        uiLang: opts.uiLang || contextData.uiLang
+      };
+    }
+
+    if (state === 'calibrating' || state === 'listening' || state === 'processing') return;
+
+    try {
+      if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+    } catch (_) {}
+
+    const mySession = ++sessionId;
+    cancelRequested = false;
+    stopRequested = false;
+    errorHandled = false;
+    lastTranscript = '';
+    lastAlts = [];
+    localSpeechActive = false;
+    localSpeechPulseAt = 0;
+    startedAt = Date.now();
+
+    const caps = detectCapabilities();
+    const useCloudAudio = (cfg.mode === 'sarvam' && cfg.sarvamKey) || (cfg.mode === 'gemini' && cfg.geminiKey);
+    const needRecorder = useCloudAudio || (cfg.lockEnabled && Boolean(readVoiceprint()));
+
+    if (!useCloudAudio && !caps.speechRecognition && !needRecorder) {
+      setState('error', { code: 'unsupported' });
+      emit('onError', {
+        code: 'unsupported',
+        message: 'Speech recognition is not supported in this browser. Try Chrome/Edge or type your command.',
+        recoverable: true
+      });
+      return;
+    }
+
+    // Pure local mode: call SpeechRecognition.start() SYNCHRONOUSLY inside the user gesture!
+    // ZERO preceding await getUserMedia(), ZERO calibration delay, ZERO dual-stream mic lock!
+    if (!useCloudAudio && !needRecorder && caps.speechRecognition) {
+      const rec = attachSpeechRecognition(mySession, caps, opts, false);
+      if (!rec) return;
+      speechRec = rec;
+      try {
+        rec.start();
+      } catch (startErr) {
+        releaseHardware();
+        const code = startErr.name || 'mic_error';
+        setState('error', { code });
+        emit('onError', {
+          code,
+          message: startErr.message || 'Could not start microphone — tap again.',
+          recoverable: true
+        });
+        return;
+      }
+
+      setState('listening', { lang: rec.lang, mode: 'local' });
+      startLocalLevelLoop(mySession);
+      maxTimer = setTimeout(() => {
+        if (mySession === sessionId && state === 'listening') {
+          stop({ cancel: false });
+        }
+      }, cfg.maxListenMs);
+      return;
+    }
+
+    // Cloud STT/LLM or active Voiceprint Lock: single getUserMedia + MediaRecorder path
+    startAsyncCapture(opts, mySession, caps, useCloudAudio, needRecorder);
   }
 
   function stop(opts = {}) {
@@ -1628,9 +1817,10 @@
       if (listeners[event]) listeners[event].delete(fn);
     },
 
-    setContext({ customers, items } = {}) {
+    setContext({ customers, items, uiLang } = {}) {
       if (Array.isArray(customers)) contextData.customers = customers;
       if (Array.isArray(items)) contextData.items = items;
+      if (typeof uiLang === 'string') contextData.uiLang = uiLang;
     },
 
     /* Capture controls */

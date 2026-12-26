@@ -1,4 +1,4 @@
-/* BolKhata P2 — Realistic Demo Dataset & Bilingual Shop Owner SOP */
+/* BolKhata P2 — Clean Empty Slate, Realistic Demo Dataset & Trilingual Owner Guide */
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -8,7 +8,6 @@
 
   const DAY = 86400000;
 
-  // Deterministic PRNG (Park-Miller LCG) so demo data stays consistent across resets
   function makeRng(seed) {
     let s = seed >>> 0 || 1;
     return function next() {
@@ -25,6 +24,39 @@
     return ts > now ? now - 300000 : ts;
   }
 
+  /**
+   * Returns a completely clean, empty shop state for first-time users.
+   */
+  function emptySeed() {
+    return {
+      c: [],
+      i: [],
+      l: [],
+      lang: 'en',
+      set: {
+        shop: 'My Store',
+        owner: '',
+        phone: '',
+        loc: '',
+        address: '',
+        gst: '',
+        upi: '',
+        pin: '',
+        voice: true,
+        voiceLock: false,
+        theme: 'light',
+        sttMode: 'local',
+        key: '',
+        sarvamKey: '',
+        businessType: 'General Store',
+        onboardingDone: false
+      }
+    };
+  }
+
+  /**
+   * Returns a realistic rolling 12-month sample shop dataset (opt-in demo).
+   */
   function seed(referenceTime) {
     const now = typeof referenceTime === 'number' && !isNaN(referenceTime) ? referenceTime : Date.now();
     const nowDate = new Date(now);
@@ -112,7 +144,6 @@
     let seq = 1;
     const nextId = () => 'l' + (seq++);
 
-    // Recent anchored entries tied to each customer's latest activity
     customers.forEach(function (cust, idx) {
       const amtMap = [180, 120, 640, 150, 90, 250, 310, 540, 420, 150];
       const isJama = idx === 5 || idx === 7;
@@ -133,7 +164,6 @@
       });
     });
 
-    // Today's live counter collections & morning sales (guaranteed fresh today)
     ledger.push(
       {
         id: nextId(),
@@ -183,7 +213,6 @@
       }
     );
 
-    // Full rolling 12 months (11 months ago through current month) — zero hardcoded years!
     for (let mOffset = 11; mOffset >= 0; mOffset--) {
       const ref = new Date(nowDate.getFullYear(), nowDate.getMonth() - mOffset, 1);
       const year = ref.getFullYear();
@@ -192,7 +221,6 @@
         ? Math.max(1, nowDate.getDate())
         : daysInMonth(year, month);
 
-      // Gentle festive bump (Oct/Nov/Dec feel realistic for Indian kirana) + steady growth
       const seasonalCount = (month >= 9 && month <= 11) ? 16 : 12;
       const entriesThisMonth = mOffset === 0 ? Math.max(6, Math.min(seasonalCount, maxDay + 3)) : seasonalCount;
 
@@ -299,254 +327,295 @@
     };
   }
 
-  const DEMO_CHIPS = [
-    { label: 'Multi-intent',     cmd: 'Ramesh Sharma ke 140 rupaye udhaar likho aur 2 packet doodh kam karo' },
-    { label: 'Duplicate picker', cmd: 'Ramesh ke 200 rupaye udhaar likho' },
-    { label: 'Payment (Jama)',   cmd: 'Priya Nair ne 300 rupaye jama kiye' },
-    { label: 'Fractional stock', cmd: 'Aadha kilo cheeni kam karo' },
-    { label: 'Check balance',    cmd: 'Imran Shaikh ka hisaab dikhao' },
-    { label: 'WhatsApp remind',  cmd: 'Sunita Devi ko reminder bhejo' }
-  ];
+  const DEMO_CHIPS_BY_LANG = {
+    en: [
+      { label: 'Credit + stock',   cmd: 'Add 140 rupees credit to Ramesh Sharma and remove 2 packets of milk' },
+      { label: 'Record payment',   cmd: 'Priya Nair paid 300 rupees' },
+      { label: 'Update stock',     cmd: 'Remove 0.5 kg sugar' },
+      { label: 'Check balance',    cmd: 'Check balance for Imran Shaikh' },
+      { label: 'Send reminder',    cmd: 'Send reminder to Sunita Devi' }
+    ],
+    hinglish: [
+      { label: 'Udhaar + stock',   cmd: 'Ramesh Sharma ke 140 rupaye udhaar likho aur 2 packet doodh kam karo' },
+      { label: 'Duplicate picker', cmd: 'Ramesh ke 200 rupaye udhaar likho' },
+      { label: 'Jama payment',     cmd: 'Priya Nair ne 300 rupaye jama kiye' },
+      { label: 'Stock kam karo',   cmd: 'Aadha kilo cheeni kam karo' },
+      { label: 'Reminder bhejo',   cmd: 'Sunita Devi ko reminder bhejo' }
+    ],
+    hi: [
+      { label: 'उधार + स्टॉक',     cmd: 'रमेश शर्मा के 140 रुपये उधार लिखो और 2 पैकेट दूध कम करो' },
+      { label: 'जमा दर्ज करें',     cmd: 'प्रिया नायर ने 300 रुपये जमा किए' },
+      { label: 'स्टॉक कम करें',     cmd: 'आधा किलो चीनी कम करो' },
+      { label: 'हिसाब देखें',       cmd: 'इमरान शेख का हिसाब दिखाओ' },
+      { label: 'रिमाइंडर भेजें',     cmd: 'सुनीता देवी को रिमाइंडर भेजो' }
+    ]
+  };
 
+  // Backwards-compatible default chips array (pure English default)
+  const DEMO_CHIPS = DEMO_CHIPS_BY_LANG.en.slice();
+
+  // Short, simple, trilingual SOP guide (7 pages + 1 Thank You page in printable PDF)
   const SOP_SECTIONS = [
     {
       id: 'quick-start',
       icon: '🚀',
       title: {
-        en: 'Quick Start (First 5 Minutes)',
-        hi: 'त्वरित शुरुआत (पहले 5 मिनट)'
+        en: 'Quick Start',
+        hinglish: 'Quick Start (Shuruaat)',
+        hi: 'त्वरित शुरुआत'
       },
       summary: {
-        en: 'Set up your shop identity, add your UPI ID for instant QR codes, and log your first voice entry.',
-        hi: 'अपनी दुकान की जानकारी भरें, तुरंत UPI QR कोड के लिए UPI ID जोड़ें, और अपनी पहली वॉइस एंट्री बोलें।'
+        en: 'Set up your shop and save your first entry in 2 minutes.',
+        hinglish: 'Apni dukaan set karein aur 2 minute mein pehli entry likhein.',
+        hi: '2 मिनट में दुकान सेट करें और पहली एंट्री दर्ज करें।'
       },
       steps: {
         en: [
-          'Open Settings / Profile and enter your Shop Name, Owner Name, Mobile Number, and Address (optional GSTIN).',
-          'Add your UPI ID (example: yourshop@okaxis or yourshop@upi). Every customer statement and receipt automatically gets a scannable payment QR.',
-          'Import or add your regular credit customers with their 10-digit WhatsApp mobile numbers and a memorable landmark (e.g., "Near Sai Mandir", "B-Wing 302").',
-          'Add your fast-moving stock items (Doodh, Cheeni, Atta, Dal, Tel) with low-stock alert thresholds.',
-          'Switch to Counter Ledger, tap or hold the lavender Voice Pill (or press Spacebar), and record your first udhaar or jama entry!'
+          'Open Settings and save your Shop Name, Phone, and UPI ID.',
+          'Add your regular customers and key stock items.',
+          'Tap the mic on the Counter page and speak your first entry.'
+        ],
+        hinglish: [
+          'Settings kholein aur apna Shop Name, Phone aur UPI ID save karein.',
+          'Apne regular customers aur main stock items add karein.',
+          'Counter page par mic dabaiye aur apni pehli entry boliye.'
         ],
         hi: [
-          'सेटिंग्स / प्रोफ़ाइल खोलें और दुकान का नाम, मालिक का नाम, मोबाइल नंबर और पता (वैकल्पिक GSTIN) भरें।',
-          'अपनी UPI ID जोड़ें (जैसे yourshop@okaxis या yourshop@upi)। हर ग्राहक स्टेटमेंट और रसीद पर स्कैन करने लायक QR कोड अपने आप बनेगा।',
-          'अपने नियमित उधार ग्राहकों को 10 अंकों के WhatsApp नंबर और पहचान (जैसे "साईं मंदिर के पास", "B-Wing 302") के साथ जोड़ें।',
-          'तेज़ बिकने वाला सामान (दूध, चीनी, आटा, दाल, तेल) और कम-स्टॉक सीमा जोड़ें।',
-          'काउंटर खाता खोलें, बैंगनी वॉइस बटन दबाएँ (या Spacebar) और अपनी पहली उधार या जमा एंट्री बोलकर दर्ज करें!'
+          'सेटिंग्स खोलें और दुकान का नाम, फोन व UPI ID सेव करें।',
+          'अपने नियमित ग्राहक और ज़रूरी सामान जोड़ें।',
+          'काउंटर पर माइक दबाएँ और अपनी पहली एंट्री बोलें।'
         ]
       },
       tips: {
-        en: ['Use landmarks when two customers share a first name like "Ramesh Sharma" and "Ramesh Yadav".'],
-        hi: ['जब दो ग्राहकों का पहला नाम एक जैसा हो (जैसे रमेश शर्मा और रमेश यादव), तो पहचान ज़रूर लिखें।']
+        en: ['Add a short landmark when two customers share the same name.'],
+        hinglish: ['Agar do customers ka naam same ho, to ek chhota landmark zaroor likhein.'],
+        hi: ['एक जैसे नाम वाले ग्राहकों के लिए छोटी पहचान ज़रूर लिखें।']
       }
     },
     {
       id: 'voice-commands',
       icon: '🎙️',
       title: {
-        en: 'Speaking Commands in Hinglish & Hindi',
-        hi: 'हिंग्लिश और हिंदी में वॉइस कमांड'
+        en: 'Speaking Commands',
+        hinglish: 'Bolkar Entry Kaise Karein',
+        hi: 'बोलकर एंट्री कैसे करें'
       },
       summary: {
-        en: 'BolKhata understands everyday kirana phrasing, compound Hindi numbers, fractions, and multi-intent sentences.',
-        hi: 'BolKhata रोज़ाना की किराना बोली, हिंदी संख्याएँ, आधा/पाव/सवा और एक साथ कई काम समझता है।'
+        en: 'Speak short, clear sentences to update credit, payments, and stock.',
+        hinglish: 'Chhote aur saaf sentences bolkar udhaar, jama aur stock update karein.',
+        hi: 'छोटे और साफ़ वाक्य बोलकर उधार, जमा और स्टॉक अपडेट करें।'
       },
       steps: {
         en: [
-          'Log Udhaar (Credit): "Ramesh Sharma ke 140 rupaye udhaar likho" or "रमेश को डेढ़ सौ उधार लिखो".',
-          'Record Jama (Payment): "Priya Nair ne 300 rupaye jama kiye" or "Suresh se do sau vasool".',
-          'Multi-Intent (Udhaar + Stock together): "Sunita Devi ke 250 udhaar likho aur 2 packet doodh kam karo".',
-          'Stock Updates: "Aadha kilo cheeni kam karo" or "10 packet namak stock mein add karo".',
-          'Check Balance & Remind: "Imran Shaikh ka hisaab dikhao" or "Sunita Devi ko reminder bhejo".',
-          'Supported Numbers & Units: ek hazaar paanch sau (1500), dhai sau (250), dedh (1.5), sava do (2.25), paune do (1.75), sadhe teen (3.5), darjan (12 pcs).'
+          'Say "Add 200 rupees credit to Alex" to record credit.',
+          'Say "Alex paid 500 rupees" to record a payment.',
+          'Say "Remove 2 packets of milk" to update shelf stock.'
+        ],
+        hinglish: [
+          'Udhaar ke liye boliye: "Ramesh ke 200 rupaye udhaar likho".',
+          'Jama ke liye boliye: "Priya ne 500 rupaye jama kiye".',
+          'Stock ke liye boliye: "2 packet doodh kam karo".'
         ],
         hi: [
-          'उधार लिखना: "रमेश शर्मा के 140 रुपये उधार लिखो" या "Ramesh ke dedh sau udhaar".',
-          'जमा दर्ज करना: "प्रिया नायर ने 300 रुपये जमा किए" या "सुरेश से दो सौ वसूल".',
-          'एक साथ दो काम: "सुनीता देवी के 250 उधार लिखो और 2 पैकेट दूध कम करो"।',
-          'स्टॉक अपडेट: "आधा किलो चीनी कम करो" या "10 पैकेट नमक स्टॉक में डाल दो"।',
-          'हिसाब और रिमाइंडर: "इमरान शेख का हिसाब दिखाओ" या "सुनीता देवी को रिमाइंडर भेजो"।',
-          'समर्थित संख्याएँ: एक हज़ार पाँच सौ (1500), ढाई सौ (250), डेढ़ (1.5), सवा दो (2.25), पौने दो (1.75), साढ़े तीन (3.5), दर्जन (12)।'
+          'उधार के लिए बोलें: "रमेश के 200 रुपये उधार लिखो"।',
+          'जमा के लिए बोलें: "प्रिया ने 500 रुपये जमा किए"।',
+          'स्टॉक के लिए बोलें: "2 पैकेट दूध कम करो"।',
         ]
       },
       tips: {
-        en: [
-          'Pause briefly for 0.3s before speaking and hold the phone 20–30 cm from your mouth during peak rush.',
-          'You can always review the Confidence Meter and tap Fuse Undo / Edit Manually if anything sounds off.'
-        ],
-        hi: [
-          'भीड़ के समय फोन मुँह से 20–30 सेमी दूर रखकर साफ़ आवाज़ में बोलें।',
-          'कोई भी संख्या गलत लगे तो तुरंत Undo या हाथ से बदलें बटन दबाएँ।'
-        ]
+        en: ['Tap Undo anytime if a number looks wrong.'],
+        hinglish: ['Koi number galat lage to turant Undo dabaiye.'],
+        hi: ['कोई संख्या गलत लगे तो तुरंत Undo दबाएँ।']
       }
     },
     {
       id: 'voice-lock',
       icon: '🔒',
       title: {
-        en: 'Owner Voiceprint Lock & Counter Security',
-        hi: 'मालिक की आवाज़ लॉक और काउंटर सुरक्षा'
+        en: 'Voice Lock & Safety',
+        hinglish: 'Voice Lock aur Suraksha',
+        hi: 'वॉइस लॉक और सुरक्षा'
       },
       summary: {
-        en: 'Prevent prank entries or unauthorized changes when the counter phone is unattended.',
-        hi: 'जब काउंटर पर फोन रखा हो तो शरारती या अनधिकृत एंट्री से बचाव करें।'
+        en: 'Protect your counter ledger from accidental or prank entries.',
+        hinglish: 'Counter phone par galat ya prank entries se apna khata bachayein.',
+        hi: 'काउंटर पर गलत या अनधिकृत एंट्री से अपना खाता सुरक्षित रखें।'
       },
       steps: {
         en: [
-          'Push-to-Talk Safety: BolKhata never records silently in the background. Entries only happen when you intentionally hold/tap the mic.',
-          'Enroll Your Voiceprint (Settings → Voice Lock): Record 3 short samples of your normal speaking voice in a quiet corner of your shop.',
-          'Choose Sensitivity: Start with Medium (80%). If your shop is right beside heavy traffic, keep Push-to-Talk enabled and use Low (72%).',
-          'Optional Counter PIN: Set a 4-digit PIN in Settings to lock destructive actions (resetting demo data, deleting ledger rows, clearing voiceprint).',
-          'Duplicate Guard: If the exact same customer + type + amount is entered within seconds, BolKhata warns you before double-charging.'
+          'Recording starts only when you tap or hold the mic button.',
+          'Turn on Owner Voice Lock in Settings with 3 short voice samples.',
+          'Set a 4-digit PIN to guard resets and deletions.'
+        ],
+        hinglish: [
+          'Mic sirf tabhi sunta hai jab aap button dabate ya hold karte hain.',
+          'Settings mein 3 chhote voice samples dekar Voice Lock on karein.',
+          'Reset aur delete bachane ke liye 4-digit PIN set karein.'
         ],
         hi: [
-          'पुश-टू-टॉक सुरक्षा: BolKhata बैकग्राउंड में चुपचाप नहीं सुनता। एंट्री सिर्फ़ तभी होती है जब आप खुद माइक दबाते हैं।',
-          'आवाज़ दर्ज करें (सेटिंग्स → वॉइस लॉक): दुकान के शांत कोने में अपनी सामान्य आवाज़ के 3 छोटे सैंपल रिकॉर्ड करें।',
-          'सेंसिविटी चुनें: सामान्य दुकान के लिए Medium (80%) ठीक है। ज़्यादा शोर वाली सड़क पर Low (72%) और पुश-टू-टॉक रखें।',
-          'वैकल्पिक काउंटर PIN: डेटा रीसेट, एंट्री डिलीट या लॉक बदलने के लिए 4 अंकों का PIN सेट करें।',
-          'डुप्लिकेट अलर्ट: कुछ ही सेकंड में वही ग्राहक और राशि दोबारा आए तो BolKhata पहले चेतावनी देता है।'
+          'माइक तभी रिकॉर्ड करता है जब आप खुद बटन दबाते हैं।',
+          'सेटिंग्स में 3 छोटे सैंपल देकर वॉइस लॉक चालू करें।',
+          'रीसेट और डिलीट रोकने के लिए 4 अंकों का PIN सेट करें।'
         ]
       },
       tips: {
-        en: ['Browser spectral voiceprint is a practical deterrent against casual bystanders; pair it with Push-to-Talk + PIN for high-security counters.'],
-        hi: ['ब्राउज़र वॉइसप्रिंट अनचाही एंट्री रोकने में मदद करता है; अतिरिक्त सुरक्षा के लिए पुश-टू-टॉक और PIN साथ रखें।']
+        en: ['Use Hold-to-Talk mode inside noisy street-side shops.'],
+        hinglish: ['Zyada shor wali dukaan mein Hold-to-Talk mode best hai.'],
+        hi: ['ज़्यादा शोर वाली दुकान में Hold-to-Talk मोड बेहतर रहता है।']
       }
     },
     {
       id: 'upi-whatsapp',
       icon: '📲',
       title: {
-        en: 'UPI QR Codes & WhatsApp Payment Reminders',
-        hi: 'UPI QR कोड और WhatsApp रिमाइंडर'
+        en: 'Payments & Reminders',
+        hinglish: 'UPI QR aur WhatsApp Reminders',
+        hi: 'UPI QR और WhatsApp रिमाइंडर'
       },
       summary: {
-        en: 'Collect pending udhaar faster with polite itemized reminders and instant scannable UPI QR codes.',
-        hi: 'विनम्र हिसाब संदेश और स्कैन करने लायक UPI QR कोड भेजकर बकाया तेज़ी से वसूलें।'
+        en: 'Collect pending balances faster with QR codes and polite messages.',
+        hinglish: 'UPI QR code aur polite WhatsApp message se baki jaldi vasool karein.',
+        hi: 'UPI QR कोड और विनम्र संदेशों से बकाया जल्दी वसूलें।'
       },
       steps: {
         en: [
-          'Ensure each customer has a valid 10-digit Indian mobile number saved on their card.',
-          'Open any customer row or their Statement view and click "Show UPI QR" to let walk-in customers scan via GPay, PhonePe, Paytm, or BHIM.',
-          'Click "Send WhatsApp Reminder" to open a pre-filled polite message in English, Hindi, or Hinglish with their exact balance, last few entries, and your UPI ID.',
-          'When payment arrives, log it right away by saying "<Name> ne <amount> rupaye jama kiye" — negative balances are safely tracked as Advance Deposit!',
-          'Share the printable receipt / tear-ticket after large settlements for dispute-free trust.'
+          'Open a customer and tap Payment & Share.',
+          'Show the UPI QR code for instant phone scanning.',
+          'Send a ready-made WhatsApp reminder with one tap.'
+        ],
+        hinglish: [
+          'Customer row kholein aur Payment & Share par tap karein.',
+          'Customer ko turant scan karne ke liye UPI QR dikhayein.',
+          'Ek tap mein ready WhatsApp reminder bhej dein.'
         ],
         hi: [
-          'सुनिश्चित करें कि हर ग्राहक के कार्ड पर 10 अंकों का सही मोबाइल नंबर सेव है।',
-          'किसी ग्राहक का कार्ड या स्टेटमेंट खोलकर "Show UPI QR" दिखाएँ ताकि वे GPay, PhonePe, Paytm या BHIM से तुरंत पेमेंट करें।',
-          '"WhatsApp रिमाइंडर भेजें" पर क्लिक करके अंग्रेजी, हिंदी या हिंग्लिश में तैयार हिसाब व UPI ID संदेश भेजें।',
-          'पेमेंट आते ही बोलें "<नाम> ने <राशि> रुपये जमा किए" — ज़्यादा भुगतान होने पर राशि एडवांस जमा के रूप में सुरक्षित रहती है।',
-          'बड़े हिसाब के बाद प्रिंटेबल रसीद साझा करें ताकि पूरा भरोसा बना रहे।'
+          'ग्राहक खोलकर Payment & Share पर टैप करें।',
+          'तुरंत स्कैन पेमेंट के लिए UPI QR कोड दिखाएँ।',
+          'एक टैप में तैयार WhatsApp रिमाइंडर भेजें।'
         ]
       },
       tips: {
-        en: ['Our offline QR generator works even when shop internet is slow or disconnected.'],
-        hi: ['हमारा ऑफ़लाइन QR जनरेटर कमज़ोर या बंद इंटरनेट में भी काम करता है।']
+        en: ['Overpayments are saved safely as an advance balance.'],
+        hinglish: ['Zyada payment hone par woh advance jama mein safe rehta hai.'],
+        hi: ['ज़्यादा भुगतान होने पर राशि एडवांस बैलेंस में सुरक्षित रहती है।']
       }
     },
     {
       id: 'reports-export',
       icon: '📊',
       title: {
-        en: 'Exporting 3M / 6M / 1Y CSV & PDF Statements',
-        hi: '3M / 6M / 1Y CSV और PDF स्टेटमेंट निर्यात'
+        en: 'Reports & Statements',
+        hinglish: 'Reports, CSV aur PDF Statements',
+        hi: 'रिपोर्ट और स्टेटमेंट'
       },
       summary: {
-        en: 'Generate bank-grade A4 statements and Excel-ready UTF-8 spreadsheets for accounting, audits, or customer disputes.',
-        hi: 'हिसाब-किताब, ऑडिट या ग्राहक पुष्टि के लिए बैंक-स्तर के A4 PDF स्टेटमेंट और Excel CSV निकालें।'
+        en: 'Download clean PDF statements and Excel sheets for any date range.',
+        hinglish: 'Kisi bhi date range ke liye saaf PDF aur Excel CSV nikalen.',
+        hi: 'किसी भी अवधि के लिए साफ़ PDF और Excel CSV डाउनलोड करें।'
       },
       steps: {
         en: [
-          'Go to the Reports & Statements tab from the sidebar.',
-          'Pick a time range: This Month, 1M, 3M, 6M, 1Y, All Time, or Custom Start/End dates.',
-          'Filter by Full Shop or choose a Single Customer to prepare an individualized account statement.',
-          'Click "Export CSV" to download a formula-safe, UTF-8 BOM spreadsheet that opens cleanly in Microsoft Excel and Google Sheets (₹ and Hindi text preserved!).',
-          'Click "Print / Save PDF" to open the formatted statement with Opening Balance, Udhaar, Jama, Closing Balance, Recovery Rate, itemized rows, and scannable UPI QR. In your print dialog, select "Save as PDF".'
+          'Open Reports and spin the period wheel (1M, 3M, 6M, 1Y, or Custom).',
+          'Click Export CSV to open your records in Excel or Sheets.',
+          'Click Print / Save PDF to save a crisp A4 account statement.'
+        ],
+        hinglish: [
+          'Reports kholein aur wheel se period chunein (1M, 3M, 6M, 1Y ya Custom).',
+          'Excel ya Sheets ke liye Export CSV par click karein.',
+          'Saaf A4 PDF statement ke liye Print / Save PDF chunein.'
         ],
         hi: [
-          'साइडबार से रिपोर्ट और स्टेटमेंट टैब खोलें।',
-          'अवधि चुनें: इस महीने, 1M, 3M, 6M, 1Y, पूरा समय, या कस्टम तारीखें।',
-          'पूरी दुकान का या किसी एक ग्राहक का अलग स्टेटमेंट चुनें।',
-          '"CSV निर्यात" दबाएँ — यह UTF-8 BOM और सुरक्षित फ़ॉर्मूला फ़ॉर्मेट में Excel और Google Sheets में हिंदी व ₹ सही दिखाता है।',
-          '"Print / Save PDF" दबाएँ और प्रिंट विंडो में "Save as PDF" चुनकर साफ़ A4 PDF सेव करें।'
+          'रिपोर्ट खोलें और व्हील से अवधि चुनें (1M, 3M, 6M, 1Y या Custom)।',
+          'Excel के लिए Export CSV बटन दबाएँ।',
+          'A4 PDF स्टेटमेंट के लिए Print / Save PDF चुनें।'
         ]
       },
       tips: {
-        en: ['Take a full JSON backup once every Sunday from Settings so your ledger is safe even if you switch phones.'],
-        hi: ['हर रविवार सेटिंग्स से पूरा JSON बैकअप ज़रूर सेव करें ताकि फोन बदलने पर भी डेटा सुरक्षित रहे।']
+        en: ['Save a JSON backup from Settings once a week for peace of mind.'],
+        hinglish: ['Hafte mein ek baar Settings se JSON backup zaroor save karein.'],
+        hi: ['हफ़्ते में एक बार सेटिंग्स से JSON बैकअप ज़रूर सेव करें।']
       }
     },
     {
       id: 'daily-closing',
       icon: '🌙',
       title: {
-        en: '5-Minute Daily Closing Routine (Galla Milao)',
-        hi: '5 मिनट का रोज़ाना गल्ला मिलान रूटीन'
+        en: 'Daily Closing Check',
+        hinglish: 'Rozana Closing Routine',
+        hi: 'रोज़ाना क्लोज़िंग चेक'
       },
       summary: {
-        en: 'A simple evening checklist to keep cash, udhaar, and shelf stock aligned every single day.',
-        hi: 'रोज़ शाम नकद, उधार और स्टॉक को बिल्कुल सही रखने की आसान चेकलिस्ट।'
+        en: 'A quick 2-minute habit at closing keeps every total accurate.',
+        hinglish: 'Dukaan band karte waqt 2 minute ki aadat se sab hisaab sahi rehta hai.',
+        hi: 'दुकान बंद करते समय 2 मिनट की जाँच से पूरा हिसाब सही रहता है।'
       },
       steps: {
         en: [
-          'Check Today\'s Jama KPI card and match it against your physical cash drawer + UPI app settlement log.',
-          'Review Low-Stock Alerts (amber rows) and note items to order from the morning wholesaler.',
-          'Scan any unverified entries or quick manual edits made during rush hour.',
-          'Send 2–3 polite WhatsApp reminders to customers with balances older than 14 days.',
-          'At week-end (Sunday night), export a 1-click JSON backup from Settings.'
+          'Match Collected Today with your cash box and UPI app.',
+          'Check Low Stock Alerts before tomorrow morning orders.',
+          'Send 2 polite reminders for older pending balances.'
+        ],
+        hinglish: [
+          'Collected Today ko cash box aur UPI app se match karein.',
+          'Kal subah ke order se pehle Low Stock Alerts dekh lein.',
+          'Purane baki ke liye 2 polite WhatsApp reminders bhej dein.'
         ],
         hi: [
-          'आज की जमा राशि KPI कार्ड को अपने गल्ले के नकद और UPI ऐप पेमेंट से मिलाएँ।',
-          'कम-स्टॉक चेतावनी (पीली पंक्तियाँ) देखकर सुबह होलसेलर से मँगाने वाले सामान की सूची बनाएँ।',
-          'भीड़ के समय दर्ज की गई मैन्युअल एंट्री की एक नज़र जाँच लें।',
-          '14 दिन से पुराने बकाया ग्राहकों को 2–3 विनम्र WhatsApp रिमाइंडर भेजें।',
-          'हर रविवार रात सेटिंग्स से JSON बैकअप डाउनलोड करें।'
+          'आज की कुल वसूली को कैश बॉक्स और UPI ऐप से मिलाएँ।',
+          'सुबह के ऑर्डर से पहले कम-स्टॉक अलर्ट देख लें।',
+          'पुराने बकाया पर 2 विनम्र रिमाइंडर भेज दें।'
         ]
       },
       tips: {
-        en: ['Consistency beats perfection — a 2-minute closing review saves hours at month-end!'],
-        hi: ['रोज़ के 2 मिनट महीने के अंत में कई घंटे बचाते हैं!']
+        en: ['Two calm minutes every evening prevent month-end stress.'],
+        hinglish: ['Roz ke 2 minute mahine ke end ki tension khatam karte hain.'],
+        hi: ['रोज़ के 2 मिनट महीने के अंत की झंझट खत्म करते हैं।']
       }
     },
     {
       id: 'troubleshooting',
       icon: '🛠️',
       title: {
-        en: 'Troubleshooting & Privacy Promise',
-        hi: 'समस्या समाधान और गोपनीयता वादा'
+        en: 'Help & Privacy',
+        hinglish: 'Madad aur Privacy',
+        hi: 'मदद और गोपनीयता'
       },
       summary: {
-        en: 'Quick fixes for mic permissions, browser support, cloud STT keys, and how your shop data is protected.',
-        hi: 'माइक परमिशन, ब्राउज़र सपोर्ट, API की और आपके डेटा की सुरक्षा से जुड़ी ज़रूरी जानकारी।'
+        en: 'Fix common mic issues and understand how your shop data stays safe.',
+        hinglish: 'Mic ki problem fix karein aur jaanein ki aapka data kaise safe hai.',
+        hi: 'माइक की समस्या हल करें और जानें आपका डेटा कैसे सुरक्षित है।'
       },
       steps: {
         en: [
-          'Mic not starting? Click the padlock icon in your browser address bar, allow Microphone permission, and reload the tab.',
-          'Best Browsers: Chrome, Edge, or Android Chrome give the smoothest Hindi/Hinglish speech recognition. Safari/Firefox users can use Push-to-Talk or quick manual/chip entry.',
-          'Optional Cloud STT (Sarvam / Gemini): If you add your own API key in Settings, requests go directly from your browser to the provider — BolKhata has no middleman server.',
-          '100% Local-First Privacy: All customer names, phone numbers, balances, and voiceprints stay strictly inside your device\'s localStorage. Clearing browser site data deletes everything unless backed up.',
-          'Popup blocked when opening PDF statement? BolKhata automatically falls back to downloading a ready-to-print HTML statement file.'
+          'If the mic is blocked, tap the browser lock icon and allow Microphone.',
+          'Chrome and Edge give the clearest voice recognition on desktop and phone.',
+          'All shop data stays stored locally on your own device.'
+        ],
+        hinglish: [
+          'Agar mic block ho, to browser ke lock icon se Microphone allow karein.',
+          'Best voice result ke liye Chrome ya Edge browser use karein.',
+          'Aapka saara shop data aapke apne device par local save rehta hai.'
         ],
         hi: [
-          'माइक चालू नहीं हो रहा? ब्राउज़र के एड्रेस बार में ताला आइकन दबाकर Microphone की अनुमति दें और पेज रिफ्रेश करें।',
-          'बेहतर ब्राउज़र: हिंदी/हिंग्लिश वॉइस पहचान के लिए Chrome, Edge या Android Chrome सबसे अच्छे हैं।',
-          'वैकल्पिक Cloud STT (Sarvam / Gemini): आपकी API की सीधे आपके ब्राउज़र से प्रोवाइडर को जाती है — बीच में कोई BolKhata सर्वर नहीं है।',
-          '100% लोकल गोपनीयता: आपके ग्राहक, फोन नंबर, खाते और वॉइसप्रिंट केवल आपके डिवाइस में रहते हैं।',
-          'PDF पॉपअप ब्लॉक हो गया? BolKhata अपने आप प्रिंट-तैयार HTML स्टेटमेंट डाउनलोड कर देता है।'
+          'माइक ब्लॉक हो तो ब्राउज़र के लॉक आइकन से अनुमति दें।',
+          'बेहतर वॉइस पहचान के लिए Chrome या Edge का उपयोग करें।',
+          'आपकी दुकान का सारा डेटा केवल आपके डिवाइस में रहता है।'
         ]
       },
       tips: {
-        en: ['Never share your Sarvam/Gemini API keys publicly or commit them to screenshots.'],
-        hi: ['अपनी Sarvam/Gemini API की किसी के साथ साझा न करें।']
+        en: ['If a PDF popup is blocked, BolKhata downloads a print-ready file instead.'],
+        hinglish: ['Popup block hone par BolKhata print-ready file download kar deta hai.'],
+        hi: ['पॉपअप ब्लॉक होने पर BolKhata प्रिंट-तैयार फ़ाइल डाउनलोड कर देता है।']
       }
     }
   ];
 
   return {
-    VERSION: '2.0.0',
+    VERSION: '3.0.0',
+    emptySeed: emptySeed,
     seed: seed,
     DEMO_CHIPS: DEMO_CHIPS,
+    DEMO_CHIPS_BY_LANG: DEMO_CHIPS_BY_LANG,
     SOP_SECTIONS: SOP_SECTIONS
   };
 });

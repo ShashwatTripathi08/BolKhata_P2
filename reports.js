@@ -702,6 +702,13 @@
    * 4. WhatsApp Payment Reminder Builder
    * ========================================================================= */
 
+  function normalizeLang(lang) {
+    const l = String(lang || 'en').toLowerCase().trim();
+    if (l === 'hi' || l === 'hindi' || l.startsWith('hi-')) return 'hi';
+    if (l === 'hinglish' || l === 'hi-en') return 'hinglish';
+    return 'en';
+  }
+
   function buildWhatsAppReminder(opts) {
     const o = opts || {};
     const shop = typeof o.shop === 'string' ? o.shop : ((o.shop && o.shop.shop) || 'BolKhata Store');
@@ -709,7 +716,7 @@
     const cust = o.customer || {};
     const name = String(cust.name || 'Customer').trim();
     const bal = Number(cust.bal) || 0;
-    const lang = String(o.lang || 'hinglish').toLowerCase();
+    const lang = normalizeLang(o.lang || 'en');
     const phone10 = cleanIndianPhone(cust.phone);
 
     const recent = (Array.isArray(o.entries) ? o.entries : [])
@@ -721,16 +728,21 @@
       .sort(function (a, b) { return b.t - a.t; })
       .slice(0, 5);
 
+    const noteLabel = lang === 'en' ? 'Payment - ' : (lang === 'hi' ? 'भुगतान - ' : 'Khata payment - ');
     const upiLink = upi ? buildUpiUrl({
       pa: upi,
       pn: shop,
       am: bal > 0 ? bal : 0,
-      tn: 'Khata payment - ' + name
+      tn: noteLabel + name
     }) : '';
 
     const itemLines = recent.map(function (e) {
       const sign = e.type === 'jama' ? '−' : '+';
-      const label = e.type === 'jama' ? 'Jama' : 'Udhaar';
+      const label = lang === 'en'
+        ? (e.type === 'jama' ? 'Payment' : 'Credit')
+        : (lang === 'hi'
+            ? (e.type === 'jama' ? 'जमा' : 'उधार')
+            : (e.type === 'jama' ? 'Jama' : 'Udhaar'));
       return '• ' + formatShortDate(e.t) + ' | ' + label + ' ' + sign + formatInr(e.amt) + (e.note ? ' (' + e.note + ')' : '');
     });
 
@@ -749,13 +761,13 @@
       msg += '\n\nधन्यवाद 🙏\n— ' + shop;
     } else if (lang === 'en') {
       msg += 'Hello ' + name + ',\n';
-      msg += 'Friendly account update from ' + shop + ':\n';
-      if (bal > 0) msg += '\nPending Balance: ' + formatInr(bal) + '\n';
-      else if (bal < 0) msg += '\nAdvance Credit Balance: ' + formatInr(Math.abs(bal)) + '\n';
-      else msg += '\nYour account is fully settled. Thank you!\n';
+      msg += 'Friendly balance update from ' + shop + ':\n';
+      if (bal > 0) msg += '\nPending balance: ' + formatInr(bal) + '\n';
+      else if (bal < 0) msg += '\nAdvance balance: ' + formatInr(Math.abs(bal)) + '\n';
+      else msg += '\nYour balance is fully settled. Thank you!\n';
       if (itemLines.length) msg += '\nRecent entries:\n' + itemLines.join('\n') + '\n';
       if (bal > 0 && upi) {
-        msg += '\nPay via UPI: ' + upi;
+        msg += '\nPay easily via UPI: ' + upi;
         if (upiLink) msg += '\n' + upiLink;
       }
       msg += '\n\nThank you!\n— ' + shop;
@@ -1117,10 +1129,162 @@
     '<rect x="75.5" y="62" width="6.5" height="11" rx="3.25" fill="#034F46"/>' +
     '</svg>';
 
+  const STATEMENT_LABELS = {
+    en: {
+      docTitle: 'Account Statement',
+      shopTitle: 'Store Ledger Statement',
+      custTitle: 'Customer Account Statement',
+      statementFor: 'STATEMENT FOR',
+      scope: 'STATEMENT SCOPE',
+      fullLedger: 'Full Store Ledger',
+      highlights: 'PERIOD HIGHLIGHTS',
+      tx: 'Entries',
+      voice: 'Voice Entries',
+      netChange: 'Net Change',
+      recovery: 'Recovery Rate',
+      opening: 'Opening Balance',
+      totalCredit: 'Total Credit',
+      totalPayment: 'Total Payments',
+      closing: 'Closing Balance',
+      recoveryShort: 'Recovery',
+      creditChip: 'Credit (+)',
+      paymentChip: 'Payment (−)',
+      stockChip: 'Stock',
+      colDate: 'Date / Time',
+      colParty: 'Party',
+      colType: 'Type',
+      colDetails: 'Details / Notes',
+      colAmount: 'Amount',
+      colBal: 'Running Balance',
+      empty: 'No transactions recorded in this period.',
+      balCurrent: 'Current Balance',
+      advance: 'Advance',
+      settled: 'Settled',
+      due: 'Balance Due',
+      source: 'Source',
+      scanPay: 'Scan to Pay via UPI',
+      openAmt: 'Open amount',
+      previewTitle: 'BolKhata Statement Preview',
+      printBtn: 'Print / Save as PDF',
+      closeBtn: 'Close',
+      footTitle: 'BolKhata Account Statement',
+      footBody: 'Generated locally from your device ledger — private and ready for records. Please verify entries and contact',
+      footBody2: 'within 7 days for any correction.',
+      saveHint: 'To save as PDF: click Print → Destination: "Save as PDF" (A4).',
+      owner: 'Owner',
+      phone: 'Phone',
+      period: 'Period',
+      generated: 'Generated',
+      accounts: 'active customer accounts',
+      stockMoves: 'stock moves',
+      qrNotePrefix: 'Balance '
+    },
+    hinglish: {
+      docTitle: 'Khata Statement',
+      shopTitle: 'Dukaan Khata Statement',
+      custTitle: 'Customer Khata Statement',
+      statementFor: 'STATEMENT FOR',
+      scope: 'STATEMENT SCOPE',
+      fullLedger: 'Poori Dukaan Ka Khata',
+      highlights: 'PERIOD SUMMARY',
+      tx: 'Entries',
+      voice: 'Voice Entries',
+      netChange: 'Net Baki Change',
+      recovery: 'Recovery Rate',
+      opening: 'Opening Balance',
+      totalCredit: 'Total Udhaar',
+      totalPayment: 'Total Jama',
+      closing: 'Closing Balance',
+      recoveryShort: 'Recovery',
+      creditChip: 'Udhaar (+)',
+      paymentChip: 'Jama (−)',
+      stockChip: 'Stock',
+      colDate: 'Date / Time',
+      colParty: 'Customer',
+      colType: 'Type',
+      colDetails: 'Details / Notes',
+      colAmount: 'Amount',
+      colBal: 'Running Bal',
+      empty: 'Is period mein koi entry nahi hai.',
+      balCurrent: 'Current Balance',
+      advance: 'Advance',
+      settled: 'Clear',
+      due: 'Baki',
+      source: 'Source',
+      scanPay: 'UPI se Scan karke Pay karein',
+      openAmt: 'Open amount',
+      previewTitle: 'BolKhata Statement Preview',
+      printBtn: 'Print / Save as PDF',
+      closeBtn: 'Band Karein',
+      footTitle: 'BolKhata Digital Khata Statement',
+      footBody: 'Aapke device se locally banaya gaya — poori privacy ke saath. Koi correction ho to 7 din ke andar sampark karein:',
+      footBody2: '',
+      saveHint: 'PDF save karne ke liye: Print → Destination: "Save as PDF" (A4).',
+      owner: 'Owner',
+      phone: 'Phone',
+      period: 'Period',
+      generated: 'Generated',
+      accounts: 'active customers',
+      stockMoves: 'stock moves',
+      qrNotePrefix: 'Khata '
+    },
+    hi: {
+      docTitle: 'खाता स्टेटमेंट',
+      shopTitle: 'दुकान खाता स्टेटमेंट',
+      custTitle: 'ग्राहक खाता स्टेटमेंट',
+      statementFor: 'ग्राहक विवरण',
+      scope: 'स्टेटमेंट दायरा',
+      fullLedger: 'पूरी दुकान का खाता',
+      highlights: 'अवधि सारांश',
+      tx: 'कुल एंट्री',
+      voice: 'वॉइस एंट्री',
+      netChange: 'शुद्ध बदलाव',
+      recovery: 'वसूली दर',
+      opening: 'प्रारंभिक शेष',
+      totalCredit: 'कुल उधार',
+      totalPayment: 'कुल जमा',
+      closing: 'अंतिम शेष',
+      recoveryShort: 'वसूली',
+      creditChip: 'उधार (+)',
+      paymentChip: 'जमा (−)',
+      stockChip: 'स्टॉक',
+      colDate: 'तारीख / समय',
+      colParty: 'ग्राहक',
+      colType: 'प्रकार',
+      colDetails: 'विवरण / नोट',
+      colAmount: 'राशि',
+      colBal: 'शेष राशि',
+      empty: 'इस अवधि में कोई लेन-देन दर्ज नहीं है।',
+      balCurrent: 'वर्तमान शेष',
+      advance: 'एडवांस',
+      settled: 'चुकता',
+      due: 'बकाया',
+      source: 'स्रोत',
+      scanPay: 'UPI से स्कैन करके भुगतान करें',
+      openAmt: 'कोई भी राशि',
+      previewTitle: 'BolKhata स्टेटमेंट पूर्वावलोकन',
+      printBtn: 'Print / Save as PDF',
+      closeBtn: 'बंद करें',
+      footTitle: 'BolKhata डिजिटल खाता स्टेटमेंट',
+      footBody: 'यह स्टेटमेंट आपके डिवाइस से सुरक्षित रूप से बनाया गया है। किसी भी सुधार के लिए 7 दिनों में संपर्क करें:',
+      footBody2: '',
+      saveHint: 'PDF सेव करने के लिए: Print → Destination: "Save as PDF" (A4)।',
+      owner: 'मालिक',
+      phone: 'फोन',
+      period: 'अवधि',
+      generated: 'निर्मित',
+      accounts: 'सक्रिय ग्राहक',
+      stockMoves: 'स्टॉक मूवमेंट',
+      qrNotePrefix: 'भुगतान '
+    }
+  };
+
   function buildStatementHtml(state, opts) {
     const st = state || { c: [], i: [], l: [], set: {} };
     const set = st.set || {};
     const o = opts || {};
+    const lang = normalizeLang(o.lang || st.lang || 'en');
+    const L = STATEMENT_LABELS[lang];
     const period = o.period || '3m';
     const allLedger = Array.isArray(st.l) ? st.l : [];
     const customers = Array.isArray(st.c) ? st.c : [];
@@ -1129,7 +1293,6 @@
       ? customers.find(function (c) { return c.id === o.customerId; }) || null
       : (o.customer || null);
 
-    // Filter ledger by customer if single-customer statement
     const scopedLedger = customer
       ? allLedger.filter(function (e) {
           if (e.type === 'stock') return false;
@@ -1141,7 +1304,6 @@
     const entries = filtered.entries.slice().sort(function (a, b) { return a.t - b.t; });
     const summary = summarizePeriod(scopedLedger, period, o.customRange);
 
-    // Opening balance = entries strictly before period start
     let openingBal = 0;
     for (let i = 0; i < scopedLedger.length; i++) {
       const e = scopedLedger[i];
@@ -1166,7 +1328,7 @@
       : (!customer && closingBal > 0 ? closingBal : 0);
 
     const qrNote = customer
-      ? ('Khata ' + customer.name).slice(0, 40)
+      ? (L.qrNotePrefix + customer.name).slice(0, 40)
       : ('Stmt ' + stmtId);
 
     const qrSvg = upi ? renderUpiQrSvg({
@@ -1180,112 +1342,120 @@
     let running = openingBal;
     const rowsHtml = entries.length
       ? entries.map(function (e, idx) {
-          const isUdhaar = e.type === 'udhaar';
-          const isJama = e.type === 'jama';
+          const isCredit = e.type === 'udhaar';
+          const isPayment = e.type === 'jama';
           const amt = Number(e.amt) || 0;
-          if (isUdhaar) running += amt;
-          else if (isJama) running -= amt;
+          if (isCredit) running += amt;
+          else if (isPayment) running -= amt;
 
           const src = e.src || (e.v ? 'voice' : 'manual');
-          const typeLabel = isUdhaar ? 'Udhaar (+)' : (isJama ? 'Jama (−)' : 'Stock');
-          const typeCls = isUdhaar ? 't-udhaar' : (isJama ? 't-jama' : 't-stock');
+          const typeLabel = isCredit ? L.creditChip : (isPayment ? L.paymentChip : L.stockChip);
+          const typeCls = isCredit ? 't-credit' : (isPayment ? 't-payment' : 't-stock');
           const desc = e.note || e.itemName || '—';
           const balCell = customer
             ? '<td class="num mono">' + escHtml(formatInr(running)) + '</td>'
             : '';
+
+          let amtCell = '';
+          if (e.type === 'stock') {
+            const dir = typeof e.dir === 'number' ? e.dir : (String(e.note || '').includes('+') ? 1 : -1);
+            amtCell = e.q != null
+              ? escHtml((dir > 0 ? '+' : '−') + Math.abs(Number(e.q) || 0) + ' ' + (e.unit || ''))
+              : '—';
+          } else {
+            amtCell = escHtml(formatInr(amt));
+          }
 
           return (
             '<tr class="' + (idx % 2 === 1 ? 'alt' : '') + '">' +
             '<td class="mono nowrap">' + escHtml(formatDate(e.t)) + '<div class="sub">' + escHtml(formatTime(e.t)) + '</div></td>' +
             (customer ? '' : '<td>' + escHtml(e.c || 'Store') + '</td>') +
             '<td><span class="chip ' + typeCls + '">' + typeLabel + '</span></td>' +
-            '<td>' + escHtml(desc) + '<div class="sub">Source: ' + escHtml(src) + '</div></td>' +
-            '<td class="num mono ' + (isUdhaar ? 'c-red' : isJama ? 'c-green' : '') + '">' +
-              (e.type === 'stock' ? (e.q != null ? escHtml(e.q + ' ' + (e.unit || '')) : '—') : escHtml(formatInr(amt))) +
-            '</td>' +
+            '<td>' + escHtml(desc) + '<div class="sub">' + escHtml(L.source) + ': ' + escHtml(src) + '</div></td>' +
+            '<td class="num mono ' + (isCredit ? 'c-red' : isPayment ? 'c-green' : '') + '">' + amtCell + '</td>' +
             balCell +
             '</tr>'
           );
         }).join('')
-      : '<tr><td colspan="' + (customer ? 5 : 5) + '" class="empty">No transactions recorded in this period.</td></tr>';
+      : '<tr><td colspan="5" class="empty">' + escHtml(L.empty) + '</td></tr>';
 
     const titleText = customer
-      ? ('Customer Account Statement — ' + customer.name)
-      : ('Shop Ledger Statement — ' + shopName);
+      ? (L.custTitle + ' — ' + customer.name)
+      : (L.shopTitle + ' — ' + shopName);
 
     const custBlock = customer
       ? (
         '<div class="party-box">' +
-        '<div class="label">STATEMENT FOR</div>' +
+        '<div class="label">' + escHtml(L.statementFor) + '</div>' +
         '<div class="party-name">' + escHtml(customer.name) + '</div>' +
         (customer.tag ? '<div>' + escHtml(customer.tag) + '</div>' : '') +
         (customer.phone ? '<div class="mono">+91 ' + escHtml(cleanIndianPhone(customer.phone)) + '</div>' : '') +
-        '<div class="bal-tag">Current Balance: <strong class="mono">' + escHtml(formatInr(customer.bal)) + '</strong>' +
-        (customer.bal < 0 ? ' (Advance)' : customer.bal === 0 ? ' (Settled)' : ' (Due)') + '</div>' +
+        '<div class="bal-tag">' + escHtml(L.balCurrent) + ': <strong class="mono">' + escHtml(formatInr(customer.bal)) + '</strong>' +
+        (customer.bal < 0 ? ' (' + escHtml(L.advance) + ')' : customer.bal === 0 ? ' (' + escHtml(L.settled) + ')' : ' (' + escHtml(L.due) + ')') + '</div>' +
         '</div>'
       )
       : (
         '<div class="party-box">' +
-        '<div class="label">STATEMENT SCOPE</div>' +
-        '<div class="party-name">Full Shop Ledger</div>' +
-        '<div>' + customers.length + ' active customer accounts</div>' +
-        '<div>' + summary.txCount + ' entries • ' + summary.voiceCount + ' via voice • ' + summary.stockMoves + ' stock moves</div>' +
+        '<div class="label">' + escHtml(L.scope) + '</div>' +
+        '<div class="party-name">' + escHtml(L.fullLedger) + '</div>' +
+        '<div>' + customers.length + ' ' + escHtml(L.accounts) + '</div>' +
+        '<div>' + summary.txCount + ' ' + escHtml(L.tx).toLowerCase() + ' • ' + summary.stockMoves + ' ' + escHtml(L.stockMoves) + '</div>' +
         '</div>'
       );
 
     return (
-      '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+      '<!DOCTYPE html>\n<html lang="' + (lang === 'hi' ? 'hi' : 'en') + '">\n<head>\n<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
       '<title>' + escHtml(titleText) + '</title>\n' +
       '<style>' +
-      '@page{size:A4;margin:12mm}' +
+      '@page{size:A4;margin:14mm}' +
       '*{box-sizing:border-box}' +
-      'body{margin:0;padding:24px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#1A1A1A;background:#F5F3EC;line-height:1.4;font-size:12px}' +
-      '.page{max-width:210mm;margin:0 auto;background:#FFFFFF;border:1.5px solid #1A1A1A;border-radius:12px;padding:28px;box-shadow:0 8px 28px rgba(0,0,0,.08)}' +
+      'body{margin:0;padding:24px;font-family:"Figtree",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#1A1A1A;background:#FAF7F2;line-height:1.45;font-size:12px}' +
+      '.page{max-width:210mm;margin:0 auto;background:#FFFFFF;border:1px solid rgba(26,26,26,0.09);border-radius:20px;padding:30px;box-shadow:0 16px 42px rgba(3,79,70,0.07)}' +
       '.toolbar{max-width:210mm;margin:0 auto 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}' +
-      '.btn{background:#034F46;color:#FFFFFF;border:1.5px solid #1A1A1A;border-radius:999px;padding:9px 18px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:2px 2px 0 #1A1A1A}' +
-      '.btn-sec{background:#EAD4FF;color:#1A1A1A}' +
-      '.head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2px solid #034F46;padding-bottom:16px;margin-bottom:16px}' +
+      '.btn{background:#034F46;color:#FFFFFF;border:0;border-radius:999px;padding:10px 20px;font-weight:600;font-size:13px;cursor:pointer;box-shadow:0 6px 18px rgba(3,79,70,0.18)}' +
+      '.btn-sec{background:#EAD4FF;color:#1A1A1A;box-shadow:none}' +
+      '.head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:1px solid rgba(26,26,26,0.10);padding-bottom:18px;margin-bottom:18px}' +
       '.brand{display:flex;gap:12px;align-items:flex-start}' +
-      '.shop{font-size:20px;font-weight:800;color:#034F46;margin:0 0 2px}' +
-      '.meta{font-size:11px;color:#4B5563}' +
-      '.stmt-meta{text-align:right;font-size:11px;color:#374151}' +
-      '.stmt-meta h1{font-size:15px;margin:0 0 4px;color:#1A1A1A;letter-spacing:.02em;text-transform:uppercase}' +
+      '.shop{font-size:20px;font-weight:700;color:#034F46;margin:0 0 2px}' +
+      '.meta{font-size:11px;color:#5C5C57}' +
+      '.stmt-meta{text-align:right;font-size:11px;color:#4B5563}' +
+      '.stmt-meta h1{font-size:16px;margin:0 0 4px;color:#1A1A1A;letter-spacing:.01em}' +
       '.grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-bottom:16px}' +
-      '.party-box{background:#FFFDF7;border:1.5px solid #1A1A1A;border-radius:10px;padding:12px 14px}' +
-      '.label{font-size:10px;font-weight:700;letter-spacing:.08em;color:#034F46;margin-bottom:4px}' +
-      '.party-name{font-size:16px;font-weight:800;margin-bottom:2px}' +
-      '.bal-tag{margin-top:6px;padding-top:6px;border-top:1px dashed #9CA3AF;font-size:12px}' +
-      '.summary{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:18px}' +
-      '.kpi{border:1.5px solid #1A1A1A;border-radius:10px;padding:10px;background:#FFFDF7}' +
-      '.kpi.hi{background:#034F46;color:#FFFFFF}' +
-      '.kpi.hi .kl{color:#D1FAE5}' +
-      '.kl{font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:#5C5C57;font-weight:700}' +
-      '.kv{font-size:14.5px;font-weight:800;margin-top:3px;font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}' +
-      'table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:18px}' +
-      'thead th{background:#034F46;color:#FFFFFF;text-align:left;padding:8px 7px;font-weight:700;border-bottom:1.5px solid #1A1A1A}' +
+      '.party-box{background:#FAF7F2;border:1px solid rgba(26,26,26,0.08);border-radius:14px;padding:14px 16px}' +
+      '.label{font-size:10px;font-weight:700;letter-spacing:.08em;color:#034F46;margin-bottom:5px}' +
+      '.party-name{font-size:16px;font-weight:700;margin-bottom:2px}' +
+      '.bal-tag{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(26,26,26,0.18);font-size:12px}' +
+      '.summary{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}' +
+      '.kpi{border:1px solid rgba(26,26,26,0.08);border-radius:14px;padding:11px 12px;background:#FAF7F2}' +
+      '.kpi.hi{background:#034F46;color:#FFFFFF;border-color:#034F46}' +
+      '.kpi.hi .kl{color:#D7F5E8}' +
+      '.kl{font-size:9.5px;text-transform:uppercase;letter-spacing:.05em;color:#5C5C57;font-weight:600}' +
+      '.kv{font-size:14px;font-weight:700;margin-top:4px;font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}' +
+      'table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:20px}' +
+      'thead th{background:#F0ECE4;color:#034F46;text-align:left;padding:9px 8px;font-weight:700;border-bottom:1px solid rgba(26,26,26,0.12)}' +
       'thead th.num{text-align:right}' +
-      'tbody td{padding:7px;border-bottom:1px solid #E5E7EB;vertical-align:top}' +
-      'tbody tr.alt td{background:#FAF9F5}' +
+      'tbody td{padding:8px;border-bottom:1px solid rgba(26,26,26,0.07);vertical-align:top}' +
+      'tbody tr.alt td{background:#FCFBF8}' +
       '.num{text-align:right}.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}.nowrap{white-space:nowrap}' +
       '.sub{font-size:9.5px;color:#6B7280;margin-top:1px}' +
-      '.chip{display:inline-block;padding:2px 6px;border-radius:99px;font-size:9.5px;font-weight:700;border:1px solid rgba(0,0,0,.2)}' +
-      '.t-udhaar{background:#FEE2E2;color:#991B1B}' +
-      '.t-jama{background:#D1FAE5;color:#065F46}' +
+      '.chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:9.5px;font-weight:600}' +
+      '.t-credit{background:#FEE2E2;color:#991B1B}' +
+      '.t-payment{background:#D7F5E8;color:#065F46}' +
       '.t-stock{background:#FEF3C7;color:#92400E}' +
-      '.c-red{color:#991B1B;font-weight:700}.c-green{color:#065F46;font-weight:700}' +
-      '.empty{text-align:center;color:#6B7280;padding:24px}' +
-      '.foot{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1.5px solid #1A1A1A;padding-top:14px;page-break-inside:avoid}' +
-      '.qr-box{display:flex;align-items:center;gap:12px;border:1.5px solid #1A1A1A;border-radius:10px;padding:8px 12px;background:#FFFFFF}' +
+      '.c-red{color:#991B1B;font-weight:600}.c-green{color:#065F46;font-weight:600}' +
+      '.empty{text-align:center;color:#6B7280;padding:26px}' +
+      '.foot{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid rgba(26,26,26,0.10);padding-top:16px;page-break-inside:avoid}' +
+      '.qr-box{display:flex;align-items:center;gap:12px;border:1px solid rgba(26,26,26,0.10);border-radius:14px;padding:10px 14px;background:#FFFFFF}' +
       '.qr-txt{font-size:10.5px;line-height:1.45}' +
       '.note{font-size:10px;color:#6B7280;max-width:340px}' +
       '@media print{body{background:#FFFFFF;padding:0}.page{border:0;border-radius:0;box-shadow:none;padding:0;max-width:none}.toolbar{display:none!important}thead{display:table-header-group}tr{page-break-inside:avoid}}' +
       '</style>\n</head>\n<body>\n' +
       '<div class="toolbar">' +
-        '<div><strong>BolKhata Statement Preview</strong> · ' + escHtml(filtered.label) + '</div>' +
+        '<div><strong>' + escHtml(L.previewTitle) + '</strong> · ' + escHtml(filtered.label) + '</div>' +
         '<div style="display:flex;gap:8px">' +
-          '<button class="btn" onclick="window.print()">Print / Save as PDF</button>' +
-          '<button class="btn btn-sec" onclick="window.close()">Close</button>' +
+          '<button class="btn" onclick="window.print()">' + escHtml(L.printBtn) + '</button>' +
+          '<button class="btn btn-sec" onclick="window.close()">' + escHtml(L.closeBtn) + '</button>' +
         '</div>' +
       '</div>\n' +
       '<div class="page">' +
@@ -1293,67 +1463,66 @@
           '<div class="brand">' + INLINE_LOGO_SVG +
             '<div>' +
               '<div class="shop">' + escHtml(shopName) + '</div>' +
-              (owner ? '<div class="meta">Proprietor: ' + escHtml(owner) + '</div>' : '') +
+              (owner ? '<div class="meta">' + escHtml(L.owner) + ': ' + escHtml(owner) + '</div>' : '') +
               (address ? '<div class="meta">' + escHtml(address) + '</div>' : '') +
-              (shopPhone ? '<div class="meta">Phone: +91 ' + escHtml(cleanIndianPhone(shopPhone)) + (gst ? ' · GSTIN: ' + escHtml(gst) : '') + '</div>' : (gst ? '<div class="meta">GSTIN: ' + escHtml(gst) + '</div>' : '')) +
+              (shopPhone ? '<div class="meta">' + escHtml(L.phone) + ': +91 ' + escHtml(cleanIndianPhone(shopPhone)) + (gst ? ' · GSTIN: ' + escHtml(gst) : '') + '</div>' : (gst ? '<div class="meta">GSTIN: ' + escHtml(gst) + '</div>' : '')) +
               (upi ? '<div class="meta mono">UPI: ' + escHtml(upi) + '</div>' : '') +
             '</div>' +
           '</div>' +
           '<div class="stmt-meta">' +
-            '<h1>Account Statement</h1>' +
+            '<h1>' + escHtml(L.docTitle) + '</h1>' +
             '<div class="mono">ID: ' + escHtml(stmtId) + '</div>' +
-            '<div>Period: <strong>' + escHtml(filtered.label) + '</strong></div>' +
+            '<div>' + escHtml(L.period) + ': <strong>' + escHtml(filtered.label) + '</strong></div>' +
             '<div>' + escHtml(formatShortDate(filtered.from)) + ' – ' + escHtml(formatShortDate(filtered.to)) + '</div>' +
-            '<div class="sub">Generated: ' + escHtml(stmtDate) + '</div>' +
+            '<div class="sub">' + escHtml(L.generated) + ': ' + escHtml(stmtDate) + '</div>' +
           '</div>' +
         '</div>' +
 
         '<div class="grid2">' +
           custBlock +
           '<div class="party-box">' +
-            '<div class="label">PERIOD HIGHLIGHTS</div>' +
-            '<div>Transactions: <strong class="mono">' + summary.txCount + '</strong></div>' +
-            '<div>Voice Entries: <strong class="mono">' + summary.voiceCount + '</strong></div>' +
-            '<div>Net Change: <strong class="mono">' + escHtml(formatInr(summary.netPending)) + '</strong></div>' +
-            '<div class="bal-tag">Recovery Rate: <strong class="mono">' + summary.recoveryRate.toFixed(1) + '%</strong></div>' +
+            '<div class="label">' + escHtml(L.highlights) + '</div>' +
+            '<div>' + escHtml(L.tx) + ': <strong class="mono">' + summary.txCount + '</strong></div>' +
+            '<div>' + escHtml(L.voice) + ': <strong class="mono">' + summary.voiceCount + '</strong></div>' +
+            '<div>' + escHtml(L.netChange) + ': <strong class="mono">' + escHtml(formatInr(summary.netPending)) + '</strong></div>' +
+            '<div class="bal-tag">' + escHtml(L.recovery) + ': <strong class="mono">' + summary.recoveryRate.toFixed(1) + '%</strong></div>' +
           '</div>' +
         '</div>' +
 
         '<div class="summary">' +
-          '<div class="kpi"><div class="kl">Opening Bal</div><div class="kv">' + escHtml(formatInr(openingBal)) + '</div></div>' +
-          '<div class="kpi"><div class="kl">Total Udhaar</div><div class="kv">' + escHtml(formatInr(summary.udhaar)) + '</div></div>' +
-          '<div class="kpi"><div class="kl">Total Jama</div><div class="kv">' + escHtml(formatInr(summary.jama)) + '</div></div>' +
-          '<div class="kpi hi"><div class="kl">Closing Bal</div><div class="kv">' + escHtml(formatInr(closingBal)) + '</div></div>' +
-          '<div class="kpi"><div class="kl">Recovery</div><div class="kv">' + summary.recoveryRate.toFixed(1) + '%</div></div>' +
+          '<div class="kpi"><div class="kl">' + escHtml(L.opening) + '</div><div class="kv">' + escHtml(formatInr(openingBal)) + '</div></div>' +
+          '<div class="kpi"><div class="kl">' + escHtml(L.totalCredit) + '</div><div class="kv">' + escHtml(formatInr(summary.udhaar)) + '</div></div>' +
+          '<div class="kpi"><div class="kl">' + escHtml(L.totalPayment) + '</div><div class="kv">' + escHtml(formatInr(summary.jama)) + '</div></div>' +
+          '<div class="kpi hi"><div class="kl">' + escHtml(L.closing) + '</div><div class="kv">' + escHtml(formatInr(closingBal)) + '</div></div>' +
+          '<div class="kpi"><div class="kl">' + escHtml(L.recoveryShort) + '</div><div class="kv">' + summary.recoveryRate.toFixed(1) + '%</div></div>' +
         '</div>' +
 
         '<table>' +
           '<thead><tr>' +
-            '<th>Date / Time</th>' +
-            (customer ? '' : '<th>Party</th>') +
-            '<th>Type</th>' +
-            '<th>Details / Notes</th>' +
-            '<th class="num">Amount</th>' +
-            (customer ? '<th class="num">Running Bal</th>' : '') +
+            '<th>' + escHtml(L.colDate) + '</th>' +
+            (customer ? '' : '<th>' + escHtml(L.colParty) + '</th>') +
+            '<th>' + escHtml(L.colType) + '</th>' +
+            '<th>' + escHtml(L.colDetails) + '</th>' +
+            '<th class="num">' + escHtml(L.colAmount) + '</th>' +
+            (customer ? '<th class="num">' + escHtml(L.colBal) + '</th>' : '') +
           '</tr></thead>' +
           '<tbody>' + rowsHtml + '</tbody>' +
         '</table>' +
 
         '<div class="foot">' +
           '<div class="note">' +
-            '<strong>BolKhata Digital Khata Statement</strong><br>' +
-            'Generated locally from your device ledger — zero cloud storage, complete privacy. ' +
-            'Please verify entries and contact ' + escHtml(shopName) + ' within 7 days for any discrepancy.<br>' +
-            '<span class="sub">To save as PDF: click Print → Destination: "Save as PDF" (A4).</span>' +
+            '<strong>' + escHtml(L.footTitle) + '</strong><br>' +
+            escHtml(L.footBody) + ' ' + escHtml(shopName) + (L.footBody2 ? ' ' + escHtml(L.footBody2) : '') + '<br>' +
+            '<span class="sub">' + escHtml(L.saveHint) + '</span>' +
           '</div>' +
           (qrSvg
             ? (
               '<div class="qr-box">' +
                 qrSvg +
                 '<div class="qr-txt">' +
-                  '<strong style="color:#034F46">Scan to Pay via UPI</strong><br>' +
+                  '<strong style="color:#034F46">' + escHtml(L.scanPay) + '</strong><br>' +
                   '<span class="mono">' + escHtml(upi) + '</span><br>' +
-                  (qrAmount > 0 ? 'Amount: <strong class="mono">' + escHtml(formatInr(qrAmount)) + '</strong><br>' : 'Open amount<br>') +
+                  (qrAmount > 0 ? escHtml(L.colAmount) + ': <strong class="mono">' + escHtml(formatInr(qrAmount)) + '</strong><br>' : escHtml(L.openAmt) + '<br>') +
                   '<span class="sub">GPay · PhonePe · Paytm · BHIM</span>' +
                 '</div>' +
               '</div>'
@@ -1388,7 +1557,256 @@
       return { opened: true, fallback: null, filename: filename };
     }
 
-    // Popup blocked fallback: trigger downloadable ready-to-print HTML file
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    return { opened: false, fallback: 'download', filename: filename };
+  }
+
+  /* =========================================================================
+   * 8. Dedicated 8-Page A4 Printable Owner Manual (7 Steps + Thank You Page)
+   * ========================================================================= */
+
+  const MANUAL_ICONS_SVG = {
+    'quick-start': '<svg viewBox="0 0 120 120" width="96" height="96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="60" r="52" fill="#D7F5E8" opacity="0.7"/><rect x="34" y="28" width="52" height="64" rx="12" fill="#FFFFFF" stroke="#034F46" stroke-width="2.5"/><path d="M46 48H74M46 60H68M46 72H60" stroke="#034F46" stroke-width="2.5" stroke-linecap="round"/><circle cx="80" cy="80" r="16" fill="#EAD4FF" stroke="#034F46" stroke-width="2.2"/><path d="M74 80L78 84L87 75" stroke="#034F46" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    'voice-commands': '<svg viewBox="0 0 120 120" width="96" height="96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="60" r="52" fill="#EAD4FF" opacity="0.55"/><rect x="48" y="26" width="24" height="44" rx="12" fill="#034F46"/><path d="M36 58C36 71.25 46.75 82 60 82C73.25 82 84 71.25 84 58" stroke="#034F46" stroke-width="3" stroke-linecap="round"/><path d="M60 82V94M48 94H72" stroke="#034F46" stroke-width="3" stroke-linecap="round"/><path d="M24 50V66M96 50V66M16 55V61M104 55V61" stroke="#034F46" stroke-width="2.5" stroke-linecap="round" opacity="0.55"/></svg>',
+    'voice-lock': '<svg viewBox="0 0 120 120" width="96" height="96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="60" r="52" fill="#D7F5E8" opacity="0.65"/><path d="M60 22L88 34V58C88 76 76 89 60 96C44 89 32 76 32 58V34L60 22Z" fill="#FFFFFF" stroke="#034F46" stroke-width="2.5" stroke-linejoin="round"/><rect x="48" y="56" width="24" height="18" rx="5" fill="#EAD4FF" stroke="#034F46" stroke-width="2.2"/><path d="M53 56V50C53 46.13 56.13 43 60 43C63.87 43 67 46.13 67 50V56" stroke="#034F46" stroke-width="2.5" stroke-linecap="round"/></svg>',
+    'upi-whatsapp': '<svg viewBox="0 0 120 120" width="96" height="96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="60" r="52" fill="#EAD4FF" opacity="0.5"/><rect x="30" y="30" width="60" height="60" rx="14" fill="#FFFFFF" stroke="#034F46" stroke-width="2.5"/><rect x="41" y="41" width="15" height="15" rx="3" fill="#034F46"/><rect x="64" y="41" width="15" height="15" rx="3" fill="#EAD4FF" stroke="#034F46" stroke-width="2"/><rect x="41" y="64" width="15" height="15" rx="3" fill="#EAD4FF" stroke="#034F46" stroke-width="2"/><path d="M64 64H70V70M74 64H79V79H64V74" stroke="#034F46" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    'reports-export': '<svg viewBox="0 0 120 120" width="96" height="96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="60" r="52" fill="#D7F5E8" opacity="0.68"/><rect x="26" y="28" width="68" height="64" rx="12" fill="#FFFFFF" stroke="#034F46" stroke-width="2.5"/><rect x="38" y="60" width="10" height="20" rx="4" fill="#EAD4FF"/><rect x="55" y="46" width="10" height="34" rx="4" fill="#034F46"/><rect x="72" y="53" width="10" height="27" rx="4" fill="#86EFAC"/><path d="M38 40L58 34L80 42" stroke="#034F46" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"/></svg>',
+    'daily-closing': '<svg viewBox="0 0 120 120" width="96" height="96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="60" r="52" fill="#EAD4FF" opacity="0.52"/><path d="M74 34C60.75 34 50 44.75 50 58C50 71.25 60.75 82 74 82C77.5 82 80.8 81.25 83.8 79.9C79.4 85.4 72.6 89 65 89C51.75 89 41 78.25 41 65C41 51.75 51.75 41 65 41C68.2 41 71.2 41.6 74 42.8V34Z" fill="#034F46"/><circle cx="78" cy="48" r="4" fill="#EAD4FF"/><circle cx="88" cy="62" r="3" fill="#034F46" opacity="0.6"/><path d="M32 42L35 45L41 39" stroke="#034F46" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    'troubleshooting': '<svg viewBox="0 0 120 120" width="96" height="96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="60" r="52" fill="#D7F5E8" opacity="0.65"/><circle cx="60" cy="60" r="30" fill="#FFFFFF" stroke="#034F46" stroke-width="2.5"/><path d="M52 51C52 46.5 55.6 43 60 43C64.4 43 68 46.5 68 51C68 55 64 57 61 59C60 59.7 60 61 60 63" stroke="#034F46" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="72" r="2.6" fill="#034F46"/></svg>'
+  };
+
+  const MANUAL_COPY = {
+    en: {
+      docTitle: 'BolKhata Owner Guide',
+      guideTag: 'OWNER GUIDE',
+      tipLabel: 'QUICK TIP',
+      footerLeft: 'BolKhata · Owner Guide',
+      pageOf: 'Page {p} of {t}',
+      printBtn: 'Print / Save 8-Page PDF',
+      closeBtn: 'Close',
+      previewNote: '8-Page Print-Ready Owner Guide · A4',
+      thankTitle: 'Thank you for using BolKhata.',
+      thankSub: 'May your days run smoother, your records stay spotless, and your business keep growing.',
+      thankChip: 'Simple Voice Ledger for Busy Shops',
+      madeBy: 'Created by Shashwat Tripathi',
+      credLine: 'B.Tech CSE (AI & ML), TCET Mumbai',
+      ghLine: 'GitHub: github.com/ShashwatTripathi08',
+      hackLine: 'Scaler × Wispr Flow Hackathon 2026'
+    },
+    hinglish: {
+      docTitle: 'BolKhata Owner Guide',
+      guideTag: 'OWNER GUIDE',
+      tipLabel: 'CHHOTA TIP',
+      footerLeft: 'BolKhata · Owner Guide',
+      pageOf: 'Page {p} of {t}',
+      printBtn: 'Print / Save 8-Page PDF',
+      closeBtn: 'Band Karein',
+      previewNote: '8-Page Print-Ready Owner Guide · A4',
+      thankTitle: 'BolKhata use karne ke liye shukriya.',
+      thankSub: 'Aapki dukaan ka kaam aasaan ho, har hisaab saaf rahe, aur vyapaar aage badhta rahe.',
+      thankChip: 'Smart Voice Ledger for Busy Shops',
+      madeBy: 'Created by Shashwat Tripathi',
+      credLine: 'B.Tech CSE (AI & ML), TCET Mumbai',
+      ghLine: 'GitHub: github.com/ShashwatTripathi08',
+      hackLine: 'Scaler × Wispr Flow Hackathon 2026'
+    },
+    hi: {
+      docTitle: 'BolKhata मालिक गाइड',
+      guideTag: 'मालिक गाइड',
+      tipLabel: 'छोटा सुझाव',
+      footerLeft: 'BolKhata · मालिक गाइड',
+      pageOf: 'पृष्ठ {p} / {t}',
+      printBtn: 'Print / Save 8-Page PDF',
+      closeBtn: 'बंद करें',
+      previewNote: '8-पृष्ठ प्रिंट-तैयार मालिक गाइड · A4',
+      thankTitle: 'BolKhata चुनने के लिए धन्यवाद।',
+      thankSub: 'आपकी दुकान का काम सरल हो, हर हिसाब साफ़ रहे, और आपका व्यापार लगातार आगे बढ़े।',
+      thankChip: 'दुकानदारों के लिए सरल वॉइस लेजर',
+      madeBy: 'Created by Shashwat Tripathi',
+      credLine: 'B.Tech CSE (AI & ML), TCET Mumbai',
+      ghLine: 'GitHub: github.com/ShashwatTripathi08',
+      hackLine: 'Scaler × Wispr Flow Hackathon 2026'
+    }
+  };
+
+  function pickLocText(obj, lang) {
+    if (!obj) return '';
+    if (typeof obj === 'string') return obj;
+    return obj[lang] || obj.en || obj.hinglish || obj.hi || '';
+  }
+
+  function pickLocList(obj, lang) {
+    if (!obj) return [];
+    if (Array.isArray(obj)) return obj;
+    return obj[lang] || obj.en || obj.hinglish || obj.hi || [];
+  }
+
+  function buildManualHtml(state, sopSections, lang) {
+    const st = state || { set: {} };
+    const set = st.set || {};
+    const lng = normalizeLang(lang || st.lang || 'en');
+    const C = MANUAL_COPY[lng];
+    const sections = Array.isArray(sopSections) ? sopSections.slice(0, 7) : [];
+    const totalPages = sections.length + 1; // 7 SOP pages + 1 Thank You page = 8 pages
+    const shopName = String(set.shop || '').trim();
+
+    const stepPagesHtml = sections.map(function (sec, idx) {
+      const pageNum = idx + 1;
+      const badge = pad2(pageNum) + ' / ' + pad2(sections.length);
+      const title = pickLocText(sec.title, lng);
+      const summary = pickLocText(sec.summary, lng);
+      const steps = pickLocList(sec.steps, lng).slice(0, 4);
+      const tip = pickLocList(sec.tips, lng)[0] || '';
+      const iconSvg = MANUAL_ICONS_SVG[sec.id] || MANUAL_ICONS_SVG['quick-start'];
+      const pageLabel = C.pageOf.replace('{p}', String(pageNum)).replace('{t}', String(totalPages));
+
+      return (
+        '<section class="sheet page-break">' +
+          '<header class="top-row">' +
+            '<div class="mini-brand">' + INLINE_LOGO_SVG.replace('width="44" height="44"', 'width="28" height="28"') + '<span>BolKhata</span></div>' +
+            '<div class="step-pill">' + escHtml(C.guideTag) + ' · ' + escHtml(badge) + '</div>' +
+          '</header>' +
+          '<div class="body-stack">' +
+            '<div class="hero-icon">' + iconSvg + '</div>' +
+            '<h1 class="step-title">' + escHtml(title) + '</h1>' +
+            '<p class="step-summary">' + escHtml(summary) + '</p>' +
+            '<div class="steps-card">' +
+              steps.map(function (s, sIdx) {
+                return (
+                  '<div class="step-row">' +
+                    '<div class="num-dot">' + (sIdx + 1) + '</div>' +
+                    '<div class="step-text">' + escHtml(s) + '</div>' +
+                  '</div>'
+                );
+              }).join('') +
+            '</div>' +
+            (tip
+              ? '<div class="tip-box"><div class="tip-k">' + escHtml(C.tipLabel) + '</div><div class="tip-v">' + escHtml(tip) + '</div></div>'
+              : '') +
+          '</div>' +
+          '<footer class="foot-row">' +
+            '<span>' + escHtml(C.footerLeft) + (shopName ? ' · ' + escHtml(shopName) : '') + '</span>' +
+            '<span>' + escHtml(pageLabel) + '</span>' +
+          '</footer>' +
+        '</section>'
+      );
+    }).join('\n');
+
+    const lastPageLabel = C.pageOf.replace('{p}', String(totalPages)).replace('{t}', String(totalPages));
+    const thankYouHtml = (
+      '<section class="sheet thank-page">' +
+        '<header class="top-row">' +
+          '<div class="mini-brand">' + INLINE_LOGO_SVG.replace('width="44" height="44"', 'width="28" height="28"') + '<span>BolKhata</span></div>' +
+          '<div class="step-pill">' + escHtml(C.guideTag) + ' · ' + pad2(totalPages) + ' / ' + pad2(totalPages) + '</div>' +
+        '</header>' +
+        '<div class="thank-center">' +
+          '<div class="thank-logo">' + INLINE_LOGO_SVG.replace('width="44" height="44"', 'width="84" height="84"') + '</div>' +
+          '<div class="thank-chip">' + escHtml(C.thankChip) + '</div>' +
+          '<h1 class="thank-title">' + escHtml(C.thankTitle) + '</h1>' +
+          '<p class="thank-sub">' + escHtml(C.thankSub) + '</p>' +
+          '<div class="credit-card">' +
+            '<div class="credit-main">' + escHtml(C.madeBy) + '</div>' +
+            '<div class="credit-line">' + escHtml(C.credLine) + '</div>' +
+            '<div class="credit-line">' + escHtml(C.ghLine) + '</div>' +
+            '<div class="credit-hack">' + escHtml(C.hackLine) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<footer class="foot-row">' +
+          '<span>' + escHtml(C.footerLeft) + (shopName ? ' · ' + escHtml(shopName) : '') + '</span>' +
+          '<span>' + escHtml(lastPageLabel) + '</span>' +
+        '</footer>' +
+      '</section>'
+    );
+
+    return (
+      '<!DOCTYPE html>\n<html lang="' + (lng === 'hi' ? 'hi' : 'en') + '">\n<head>\n<meta charset="utf-8">\n' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
+      '<title>' + escHtml(C.docTitle) + (shopName ? ' — ' + escHtml(shopName) : '') + '</title>\n' +
+      '<style>' +
+      '@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&display=swap");' +
+      '@page{size:A4;margin:18mm}' +
+      '*{box-sizing:border-box}' +
+      'body{margin:0;padding:24px;font-family:"Figtree",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#1A1A1A;background:#FAF7F2;line-height:1.5}' +
+      '.toolbar{max-width:210mm;margin:0 auto 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:#4B5563}' +
+      '.btn{background:#034F46;color:#FFFFFF;border:0;border-radius:999px;padding:10px 22px;font-weight:600;font-size:13px;cursor:pointer;box-shadow:0 8px 20px rgba(3,79,70,0.18)}' +
+      '.btn-sec{background:#EAD4FF;color:#1A1A1A;box-shadow:none}' +
+      '.sheet{max-width:210mm;min-height:260mm;margin:0 auto 24px;background:#FFFFFF;border:1px solid rgba(26,26,26,0.08);border-radius:22px;padding:28px 34px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 16px 40px rgba(3,79,70,0.06)}' +
+      '.top-row{display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1px solid rgba(26,26,26,0.08)}' +
+      '.mini-brand{display:flex;align-items:center;gap:8px;font-family:"Instrument Serif",Georgia,serif;font-size:21px;color:#034F46}' +
+      '.step-pill{background:#EAD4FF;color:#1A1A1A;padding:5px 13px;border-radius:999px;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.04em}' +
+      '.body-stack{flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px 0}' +
+      '.hero-icon{margin-bottom:20px}' +
+      '.step-title{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:44px;line-height:1.08;margin:0 0 12px;color:#034F46}' +
+      '.step-summary{font-size:17px;color:#5C5C57;margin:0 0 28px;max-width:520px}' +
+      '.steps-card{background:#FAF7F2;border:1px solid rgba(26,26,26,0.08);border-radius:18px;padding:8px 24px;margin-bottom:22px}' +
+      '.step-row{display:flex;gap:16px;align-items:flex-start;padding:18px 0;border-bottom:1px solid rgba(26,26,26,0.07)}' +
+      '.step-row:last-child{border-bottom:0}' +
+      '.num-dot{flex-shrink:0;width:34px;height:34px;border-radius:50%;background:#034F46;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:600}' +
+      '.step-text{font-size:16px;line-height:1.5;color:#1A1A1A;padding-top:4px}' +
+      '.tip-box{background:#F4ECFF;border:1px solid rgba(3,79,70,0.10);border-radius:14px;padding:16px 20px}' +
+      '.tip-k{font-size:10px;font-weight:700;letter-spacing:.09em;color:#034F46;margin-bottom:4px}' +
+      '.tip-v{font-size:14px;color:#2F3331}' +
+      '.foot-row{display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1px solid rgba(26,26,26,0.08);font-size:11px;color:#6B7280}' +
+      '.thank-page{background:linear-gradient(160deg,#FFFFFF 0%,#FAF7F2 60%,#F2FAF6 100%)}' +
+      '.thank-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 18px}' +
+      '.thank-logo{margin-bottom:22px}' +
+      '.thank-chip{background:#D7F5E8;color:#034F46;padding:6px 14px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.05em;margin-bottom:16px}' +
+      '.thank-title{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:48px;line-height:1.08;color:#034F46;margin:0 0 14px;max-width:480px}' +
+      '.thank-sub{font-size:16.5px;color:#5C5C57;margin:0 0 36px;max-width:430px}' +
+      '.credit-card{border:1px solid rgba(26,26,26,0.09);border-radius:18px;background:rgba(255,255,255,0.88);padding:20px 28px;max-width:460px;width:100%}' +
+      '.credit-main{font-weight:700;font-size:14px;color:#1A1A1A;margin-bottom:4px}' +
+      '.credit-line{font-size:12.5px;color:#5C5C57;margin-top:3px}' +
+      '.credit-hack{margin-top:12px;padding-top:10px;border-top:1px solid rgba(26,26,26,0.07);font-size:11.5px;font-weight:600;color:#034F46}' +
+      '.page-break{page-break-after:always;break-after:page}' +
+      '@media print{' +
+        'body{background:#FFFFFF;padding:0}' +
+        '.toolbar{display:none!important}' +
+        '.sheet{max-width:none;min-height:256mm;margin:0;border:0;border-radius:0;box-shadow:none;padding:0}' +
+        '.thank-page{background:#FFFFFF}' +
+      '}' +
+      '</style>\n</head>\n<body>\n' +
+      '<div class="toolbar">' +
+        '<span><strong>' + escHtml(C.previewNote) + '</strong></span>' +
+        '<div style="display:flex;gap:8px">' +
+          '<button class="btn" onclick="window.print()">' + escHtml(C.printBtn) + '</button>' +
+          '<button class="btn btn-sec" onclick="window.close()">' + escHtml(C.closeBtn) + '</button>' +
+        '</div>' +
+      '</div>\n' +
+      stepPagesHtml + '\n' +
+      thankYouHtml + '\n' +
+      '</body>\n</html>'
+    );
+  }
+
+  function openPrintableManual(state, sopSections, lang) {
+    const lng = normalizeLang(lang || (state && state.lang) || 'en');
+    const html = buildManualHtml(state, sopSections, lng);
+    const filename = 'bolkhata-owner-guide-' + lng + '.html';
+
+    if (typeof window === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined') {
+      return { opened: false, fallback: 'none', filename: filename, html: html };
+    }
+
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    let win = null;
+    try {
+      win = window.open(url, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      win = null;
+    }
+
+    if (win) {
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      return { opened: true, fallback: null, filename: filename };
+    }
+
     const a = document.createElement('a');
     a.href = url;
     a.download = filename;
@@ -1410,11 +1828,13 @@
     // Period Analytics
     filterByPeriod: filterByPeriod,
     summarizePeriod: summarizePeriod,
-    // Exports & Statements
+    // Exports, Statements & Owner Guide
     buildCsv: buildCsv,
     exportCsv: exportCsv,
     buildStatementHtml: buildStatementHtml,
     openPrintableStatement: openPrintableStatement,
+    buildManualHtml: buildManualHtml,
+    openPrintableManual: openPrintableManual,
     // Utility helpers
     formatInr: formatInr,
     cleanIndianPhone: cleanIndianPhone,
