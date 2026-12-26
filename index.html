@@ -4,834 +4,1217 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="BolKhata — Voice-first ledger, inventory, receipts, and WhatsApp reminders built for busy shops.">
-<title>BolKhata — Voice-First Shop Ledger</title>
+<title>BolKhata — One app for your shop</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Geist+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="route-home">
 
-<!-- Subtle ambient drifting pastel orbs -->
-<div class="ambient-orbs" aria-hidden="true">
-  <span class="orb orb--mint"></span>
-  <span class="orb orb--pink"></span>
-  <span class="orb orb--lav"></span>
+<!-- Brief acid-lime preloader (runs once per session via LoopsiiMotion.initPreloader) -->
+<div class="lp-preloader lp-grid-lines-lime" id="lpPreloader" aria-hidden="true">
+  <div class="lp-preloader__mark">
+    <img src="assets/logo.svg" alt="" width="64" height="64">
+  </div>
 </div>
 
-<!-- Ultra-thin scroll progress bar -->
-<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
-
-<!-- Floating rounded hairline top nav -->
-<div class="nav-shell">
-  <header id="nav">
-    <button class="pill burger icon-btn" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side">
+<!-- Morphing glass-pill Navbar (exact 1-to-1 loopsii.com structure) -->
+<header class="lp-nav" id="lpNav">
+  <div class="lp-nav-body" id="lpNavBody">
+    <button class="lp-burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
 
-    <a class="brand" href="#home" data-route="home" aria-label="BolKhata Home">
-      <img src="assets/logo.svg" alt="BolKhata logo" class="brand-logo" width="30" height="30">
-      <span class="logo">BolKhata</span>
+    <a class="lp-brand" href="#home" data-route="home" aria-label="BolKhata Home">
+      <img src="assets/logo.svg" alt="BolKhata" class="lp-brand__logo" width="26" height="26">
+      <span class="lp-brand__word">BOLKHATA</span>
     </a>
 
-    <nav class="nav-links" aria-label="Primary">
-      <a class="nl" href="#home" data-route="home" data-i18n="nav_home">Home</a>
-      <a class="nl" href="#counter" data-route="counter" data-i18n="nav_counter">Counter</a>
-      <a class="nl" href="#reports" data-route="reports" data-i18n="nav_reports">Reports</a>
-      <a class="nl" href="#manual" data-route="manual" data-i18n="nav_manual">Manual</a>
-      <a class="nl" href="#settings" data-route="settings" data-i18n="nav_settings">Settings</a>
+    <nav class="lp-nav-links" aria-label="Primary">
+      <a class="lp-weight-link nl" href="#counter" data-route="counter" data-i18n="nav_counter">Counter</a>
+      <a class="lp-weight-link nl" href="#reports" data-route="reports" data-i18n="nav_reports">Reports</a>
+      <a class="lp-weight-link nl" href="#manual" data-route="manual" data-i18n="nav_manual">Manual</a>
+      <a class="lp-weight-link nl" href="#settings" data-route="settings" data-i18n="nav_settings">Settings</a>
     </nav>
 
-    <span class="sp"></span>
-
-    <div class="nav-actions">
-      <button class="pill pill-sm pill-soft" id="langBtn" type="button" aria-label="Cycle language">EN</button>
-      <button class="pill pill-sm pill-soft icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">
-        <span id="themeIcon" aria-hidden="true">🌙</span>
+    <div class="lp-nav-actions">
+      <button class="lp-icon-btn mono" id="langBtn" type="button" aria-label="Cycle language">EN</button>
+      <button class="lp-icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">
+        <span id="themeIcon" aria-hidden="true">☾</span>
       </button>
-      <a class="pill pill-sm cta spec-btn nav-cta" href="#counter" data-route="counter" data-i18n="nav_cta">Open Counter</a>
+      <a class="lp-btn lp-btn--nav" href="#counter" data-route="counter">
+        <span class="lp-btn-circle" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
+        </span>
+        <span class="lp-btn-pill"><span class="lp-btn-text" data-i18n="nav_cta">Open Counter</span></span>
+      </a>
     </div>
-  </header>
-</div>
+  </div>
+</header>
 
 <div id="scrim"></div>
 <aside id="side" aria-label="Mobile menu" aria-hidden="true">
   <div class="sh">
-    <a class="brand" href="#home" data-route="home">
-      <img src="assets/logo.svg" alt="" class="brand-logo" width="28" height="28">
-      <span class="logo">BolKhata</span>
+    <a class="lp-brand" href="#home" data-route="home">
+      <img src="assets/logo.svg" alt="" class="lp-brand__logo" width="26" height="26">
+      <span class="lp-brand__word">BOLKHATA</span>
     </a>
-    <button class="pill pill-sm pill-soft icon-btn" id="sclose" type="button" aria-label="Close menu">✕</button>
+    <button class="lp-icon-btn" id="sclose" type="button" aria-label="Close menu">✕</button>
   </div>
-  <a class="si" href="#home" data-route="home"><span aria-hidden="true">🏠</span> <span data-i18n="nav_home">Home</span></a>
-  <a class="si" href="#counter" data-route="counter"><span aria-hidden="true">🧾</span> <span data-i18n="nav_counter">Counter</span></a>
-  <a class="si" href="#reports" data-route="reports"><span aria-hidden="true">📊</span> <span data-i18n="nav_reports">Reports</span></a>
-  <a class="si" href="#manual" data-route="manual"><span aria-hidden="true">📘</span> <span data-i18n="nav_manual">Manual</span></a>
-  <a class="si" href="#settings" data-route="settings"><span aria-hidden="true">⚙️</span> <span data-i18n="nav_settings">Settings</span></a>
-  <a class="si" href="#onboarding" data-route="onboarding"><span aria-hidden="true">🏪</span> <span data-i18n="nav_onboarding">Shop Setup</span></a>
+  <a class="si" href="#home" data-route="home"><span data-i18n="nav_home">Home</span></a>
+  <a class="si" href="#counter" data-route="counter"><span data-i18n="nav_counter">Counter</span></a>
+  <a class="si" href="#reports" data-route="reports"><span data-i18n="nav_reports">Reports</span></a>
+  <a class="si" href="#manual" data-route="manual"><span data-i18n="nav_manual">Manual</span></a>
+  <a class="si" href="#settings" data-route="settings"><span data-i18n="nav_settings">Settings</span></a>
+  <a class="si" href="#onboarding" data-route="onboarding"><span data-i18n="nav_onboarding">Shop Setup</span></a>
   <div class="side-foot">
-    <button class="pill pill-sm pill-soft" id="sideLangBtn" type="button">EN</button>
-    <button class="pill pill-sm pill-soft" id="sideThemeBtn" type="button">🌙 <span data-i18n="theme_label">Theme</span></button>
+    <button class="lp-pill-lite mono" id="sideLangBtn" type="button">EN</button>
+    <button class="lp-pill-lite" id="sideThemeBtn" type="button">☾ <span data-i18n="theme_label">Theme</span></button>
   </div>
 </aside>
 
 <main id="main">
 
-  <!-- ═══════════ HOME (LANDING) ═══════════ -->
+  <!-- ═══════════════════════════════════════════════════
+       #HOME — 1-to-1 LOOPSII.COM 14-BAND ARCHITECTURE
+       ═══════════════════════════════════════════════════ -->
   <section class="view" id="v-home" aria-label="Home">
-    <div class="hero">
-      <div class="hero-copy hero-enter">
-        <h1 class="hero-title" id="heroTitle">Just speak. Your ledger <em>writes itself.</em></h1>
-        <p class="sub" data-i18n="hero_sub">One sentence updates customer credit, payments, and stock — made for busy shops.</p>
-        <div class="ctas">
-          <a class="pill cta spec-btn" href="#counter" data-route="counter" data-i18n="hero_cta_primary">Open Counter Ledger →</a>
-          <a class="ghost-link" href="#how-it-works" id="howLink" data-i18n="hero_cta_secondary">How it works</a>
+
+    <!-- BAND 0: HERO + 11×3 GEOMETRIC MOSAIC -->
+    <div class="lp-hero">
+      <div class="lp-hero__top">
+        <h1 class="lp-h1">
+          <span data-i18n="hero_prefix">One app for your</span>
+          <span class="lp-hero__rotate" id="heroRotateWord">credit</span>
+        </h1>
+        <p class="lp-text-xl lp-hero__sub" data-i18n="hero_sub">The voice-first ledger for Indian shops. Speak once to keep customers, credit, payments, and stock connected.</p>
+      </div>
+
+      <div class="lp-hero__frame">
+        <span class="lp-dot lp-dot--tl" aria-hidden="true"></span>
+        <span class="lp-dot lp-dot--tr" aria-hidden="true"></span>
+        <span class="lp-dot lp-dot--bl" aria-hidden="true"></span>
+        <span class="lp-dot lp-dot--br" aria-hidden="true"></span>
+        <span class="lp-corner mono lp-corner--tl" data-i18n="hc_1">VOICE</span>
+        <span class="lp-corner mono lp-corner--tr" data-i18n="hc_2">LEDGER</span>
+        <span class="lp-corner mono lp-corner--bl" data-i18n="hc_3">INVENTORY</span>
+        <span class="lp-corner mono lp-corner--br" data-i18n="hc_4">WHATSAPP</span>
+        <div class="lp-mosaic" id="heroMosaic" aria-label="Interactive geometric brand mosaic"></div>
+      </div>
+    </div>
+
+    <!-- BAND 1: INTRO WORD-BY-WORD SCROLL SCRUB -->
+    <section class="lp-intro lp-grid-lines">
+      <div class="lp-intro-overlay" aria-hidden="true"></div>
+      <div class="lp-intro__inner">
+        <div class="lp-intro__left">
+          <span class="lp-hand lp-intro__tag" data-i18n="intro_tag">What is BolKhata</span>
+        </div>
+        <div class="lp-intro__right">
+          <p class="lp-scrub-text" id="introScrubText" data-i18n="intro_copy">BolKhata replaces messy paper registers with effortless voice entries. Speak a sale at the counter, protect it with your own voice, and send clean payment reminders in seconds.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAND 2: DARK DISTRACTION BAND (--nav-inverse: 1) -->
+    <section class="lp-distraction-wrap">
+      <div class="lp-distraction lp-dark-band" id="lpDistraction">
+        <div class="lp-dist-glow" aria-hidden="true"></div>
+        <div class="lp-dist-frame">
+          <span class="lp-dot lp-dot--white lp-dot--tl" aria-hidden="true"></span>
+          <span class="lp-dot lp-dot--white lp-dot--tr" aria-hidden="true"></span>
+          <span class="lp-dot lp-dot--white lp-dot--bl" aria-hidden="true"></span>
+          <span class="lp-dot lp-dot--white lp-dot--br" aria-hidden="true"></span>
+          <div class="lp-dist-heads">
+            <h2 class="lp-h2 lp-dist-h" data-i18n="dist_left">Too many things pulling you away</h2>
+            <h2 class="lp-h2 lp-dist-h lp-dist-h--right" data-i18n="dist_right">from serving your counter</h2>
+          </div>
+          <div class="lp-dist-center">
+            <svg class="lp-paren-svg" viewBox="0 0 36 180" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" preserveAspectRatio="none" aria-hidden="true"><path d="M30 8 C8 46, 8 134, 30 172"/></svg>
+            <div class="lp-pain-cloud" id="painCloud">
+              <span class="lp-pain-pill" data-i18n="pain_1">Lost paper page?</span>
+              <span class="lp-pain-pill" data-i18n="pain_2">Who owes what?</span>
+              <span class="lp-pain-pill" data-i18n="pain_3">Hands full at rush?</span>
+              <span class="lp-pain-pill" data-i18n="pain_4">Duplicate names?</span>
+              <span class="lp-pain-pill" data-i18n="pain_5">Missed stock count?</span>
+              <span class="lp-pain-pill" data-i18n="pain_6">Awkward reminders?</span>
+              <span class="lp-pain-pill" data-i18n="pain_7">Month-end math?</span>
+              <span class="lp-pain-pill" data-i18n="pain_8">Wrong amount typed?</span>
+            </div>
+            <svg class="lp-paren-svg" viewBox="0 0 36 180" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" preserveAspectRatio="none" aria-hidden="true"><path d="M6 8 C28 46, 28 134, 6 172"/></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAND 3: LIME APP DEMO WINDOW -->
+    <section class="lp-demo lp-checker-lime" id="lpDemo">
+      <div class="lp-demo__sticky">
+        <h2 class="lp-demo-head" id="lpDemoHead" data-i18n="demo_head">That’s why BolKhata exists</h2>
+      </div>
+
+      <div class="lp-demo-stage lp-rv">
+        <span class="lp-plate lp-plate--sky" aria-hidden="true"></span>
+        <span class="lp-plate lp-plate--coral" aria-hidden="true"></span>
+        <span class="lp-plate lp-plate--lime" aria-hidden="true"></span>
+
+        <div class="lp-app-win">
+          <div class="lp-app-bar">
+            <div class="lp-app-brand">
+              <img src="assets/logo.svg" alt="" width="22" height="22">
+              <span class="mono">BOLKHATA</span>
+            </div>
+            <div class="lp-app-tabs" id="demoAppTabs" role="tablist" aria-label="Workspace preview">
+              <button type="button" class="lp-app-tab is-active" data-dtab="overview" role="tab" aria-selected="true" data-i18n="dt_overview">Overview</button>
+              <button type="button" class="lp-app-tab" data-dtab="ledger" role="tab" aria-selected="false" data-i18n="dt_ledger">Ledger</button>
+              <button type="button" class="lp-app-tab" data-dtab="stock" role="tab" aria-selected="false" data-i18n="dt_stock">Stock</button>
+              <button type="button" class="lp-app-tab" data-dtab="share" role="tab" aria-selected="false" data-i18n="dt_share">Share</button>
+            </div>
+            <span class="lp-app-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+
+          <div class="lp-app-body" id="demoAppBody">
+            <!-- Populated cleanly with abstract skeleton UI cards (zero fake customer names) -->
+          </div>
         </div>
       </div>
 
-      <!-- 4-Scene Animated Product Video Reel (zero fake names, zero numbers) -->
-      <div class="reel card hero-enter hero-enter--delay" id="productReel" aria-label="Product preview animation">
-        <div class="reel__stage">
-          <!-- Scene 1: Speak -->
-          <div class="reel__scene is-active" data-scene="0">
-            <div class="rs1-ring rs1-ring--outer"></div>
-            <div class="rs1-ring rs1-ring--inner"></div>
-            <div class="rs1-mic" aria-hidden="true">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>
-            </div>
-            <div class="rs1-waves" aria-hidden="true">
-              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-            </div>
-            <span class="reel__caption" data-i18n="reel_s1">Speak naturally</span>
-          </div>
+      <div class="lp-demo-cta-wrap">
+        <a class="lp-pulse-cta" href="#counter" data-route="counter">
+          <span class="lp-pulse-ring lp-pulse-ring--1" aria-hidden="true"></span>
+          <span class="lp-pulse-ring lp-pulse-ring--2" aria-hidden="true"></span>
+          <span class="lp-pulse-ring lp-pulse-ring--3" aria-hidden="true"></span>
+          <span class="lp-pulse-ring lp-pulse-ring--4" aria-hidden="true"></span>
+          <span class="lp-pulse-core" data-i18n="hero_cta_primary">Open Counter Ledger</span>
+        </a>
+      </div>
+    </section>
 
-          <!-- Scene 2: Record -->
-          <div class="reel__scene" data-scene="1">
-            <div class="rs2-card">
-              <div class="rs2-head">
-                <span class="rs2-dot"></span>
-                <span class="skel skel--w40"></span>
-                <span class="rs2-check" aria-hidden="true">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
-                </span>
-              </div>
-              <div class="rs2-rows">
-                <div class="rs2-row"><span class="skel skel--w60"></span><span class="skel-pill skel-pill--mint"></span></div>
-                <div class="rs2-row"><span class="skel skel--w48"></span><span class="skel-pill skel-pill--lav"></span></div>
-              </div>
-              <div class="rs2-bar"><i class="rs2-fill"></i></div>
-            </div>
-            <span class="reel__caption" data-i18n="reel_s2">Updates ledger &amp; stock</span>
-          </div>
+    <!-- BAND 4: PAPER-BOOK TAX & ORBITAL STACK -->
+    <section class="lp-tax">
+      <div class="lp-tax__head lp-rv">
+        <span class="lp-hand lp-tax__kicker" data-i18n="tax_kicker">the paper-book tax</span>
+        <h2 class="lp-h2" data-i18n="tax_title">Your shop shouldn’t lose hours like this</h2>
+      </div>
 
-          <!-- Scene 3: Lock -->
-          <div class="reel__scene" data-scene="2">
-            <div class="rs3-shield-wrap">
-              <svg class="rs3-ring" viewBox="0 0 120 120" aria-hidden="true">
-                <circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.18"/>
-                <circle class="rs3-arc" cx="60" cy="60" r="50" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="240 314"/>
-              </svg>
-              <div class="rs3-shield" aria-hidden="true">
-                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
-              </div>
-            </div>
-            <div class="rs3-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-            <span class="reel__caption" data-i18n="reel_s3">Owner voice lock</span>
-          </div>
+      <div class="lp-tax-grid">
+        <div class="lp-tax-card lp-rv"><span class="mono lp-tax-idx">01</span><h3 data-i18n="tc_1">Paper Register</h3><p class="mut" data-i18n="tc_1d">Smudged pages, torn corners, zero search.</p></div>
+        <div class="lp-tax-card lp-rv"><span class="mono lp-tax-idx">02</span><h3 data-i18n="tc_2">Calculator</h3><p class="mut" data-i18n="tc_2d">Re-adding columns every closing night.</p></div>
+        <div class="lp-tax-card lp-rv"><span class="mono lp-tax-idx">03</span><h3 data-i18n="tc_3">Stock Notebook</h3><p class="mut" data-i18n="tc_3d">Out of sync with what actually sold.</p></div>
+        <div class="lp-tax-card lp-rv"><span class="mono lp-tax-idx">04</span><h3 data-i18n="tc_4">Memory</h3><p class="mut" data-i18n="tc_4d">Guessing totals when two names match.</p></div>
+        <div class="lp-tax-card lp-rv"><span class="mono lp-tax-idx">05</span><h3 data-i18n="tc_5">Manual SMS</h3><p class="mut" data-i18n="tc_5d">Typing payment links one by one.</p></div>
+        <div class="lp-tax-card lp-rv"><span class="mono lp-tax-idx">06</span><h3 data-i18n="tc_6">Spreadsheets</h3><p class="mut" data-i18n="tc_6d">Slow to tap during morning rush hour.</p></div>
+      </div>
 
-          <!-- Scene 4: Remind -->
-          <div class="reel__scene" data-scene="3">
-            <div class="rs4-stage" aria-hidden="true">
-              <div class="rs4-receipt">
-                <span class="skel skel--w70"></span>
-                <span class="skel skel--w50"></span>
-                <span class="skel skel--w60"></span>
-                <div class="rs4-perf"></div>
-              </div>
-              <div class="rs4-plane">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-              </div>
-              <div class="rs4-bubble">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7l-5.2 1 1.1-4.8A8 8 0 1 1 21 12z"/><path d="M9 12l2 2 4-4"/></svg>
-              </div>
+      <div class="lp-tax-stats mono">
+        <div><strong data-i18n="ts_1v">6+ notebooks</strong><span data-i18n="ts_1l">replaced in one place</span></div>
+        <div><strong data-i18n="ts_2v">4+ hrs</strong><span data-i18n="ts_2l">lost weekly on manual reconciliation</span></div>
+      </div>
+
+      <!-- Dashed Circular Orbital Diagram -->
+      <div class="lp-orbit-band lp-rv">
+        <div class="lp-orbit-side">
+          <h3 class="lp-h3" data-i18n="orb_left">Your whole ledger, in one app</h3>
+        </div>
+
+        <div class="lp-orbit-stage" aria-label="Connected shop tools">
+          <div class="lp-orbit-circle" aria-hidden="true"></div>
+          <span class="lp-orbit-chip lp-orbit-chip--1" data-i18n="oc_1">Voice</span>
+          <span class="lp-orbit-chip lp-orbit-chip--2" data-i18n="oc_2">Credit</span>
+          <span class="lp-orbit-chip lp-orbit-chip--3" data-i18n="oc_3">Payments</span>
+          <span class="lp-orbit-chip lp-orbit-chip--4" data-i18n="oc_4">Stock</span>
+          <span class="lp-orbit-chip lp-orbit-chip--5" data-i18n="oc_5">Receipts</span>
+          <span class="lp-orbit-chip lp-orbit-chip--6" data-i18n="oc_6">Reports</span>
+          <div class="lp-orbit-core">
+            <span class="lp-orbit-you" data-i18n="orb_you">Your shop</span>
+            <div class="lp-orbit-mark">
+              <img src="assets/logo.svg" alt="BolKhata" width="46" height="46">
             </div>
-            <span class="reel__caption" data-i18n="reel_s4">Send polite reminders</span>
           </div>
         </div>
 
-        <div class="reel__controls">
-          <div class="reel__pills" id="reelPills">
-            <button type="button" class="reel__pill is-active" data-goto-scene="0" aria-label="Scene 1: Speak"><span></span></button>
-            <button type="button" class="reel__pill" data-goto-scene="1" aria-label="Scene 2: Record"><span></span></button>
-            <button type="button" class="reel__pill" data-goto-scene="2" aria-label="Scene 3: Lock"><span></span></button>
-            <button type="button" class="reel__pill" data-goto-scene="3" aria-label="Scene 4: Remind"><span></span></button>
+        <div class="lp-orbit-side lp-orbit-side--right">
+          <h3 class="lp-h3" data-i18n="orb_right">Everything on it, connected.</h3>
+        </div>
+      </div>
+
+      <div class="lp-orbit-stem" aria-hidden="true"></div>
+      <div class="lp-all-card lp-rv">
+        <img src="assets/logo.svg" alt="" width="28" height="28">
+        <strong data-i18n="all_title">BolKhata</strong>
+        <span class="mut" data-i18n="all_sub">All of the above</span>
+        <span class="mono lp-all-price" data-i18n="all_price">₹0 / local</span>
+      </div>
+
+      <!-- Full-width acid-lime banner -->
+      <div class="lp-lime-banner lp-rv">
+        <div>
+          <span class="lp-hand" data-i18n="lb_kicker">Zero friction start</span>
+          <h2 class="lp-h2" data-i18n="lb_title">Move in without losing control</h2>
+        </div>
+        <a class="lp-btn" href="#counter" data-route="counter">
+          <span class="lp-btn-circle" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
+          </span>
+          <span class="lp-btn-pill"><span class="lp-btn-text" data-i18n="nav_cta">Open Counter</span></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- BAND 5: 6 STICKY-STACKING 50/50 SPLIT HIGHLIGHT CARDS -->
+    <section class="lp-highlights">
+      <div class="lp-hl-sticky-head">
+        <h2 class="lp-h2" data-i18n="hl_head">Everything around your shop, handled</h2>
+      </div>
+
+      <div class="lp-hl-stack">
+        <!-- 1/6 Steel -->
+        <article class="lp-hl-card" style="--hl-idx:0;--hl-bg:var(--lp-steel)">
+          <div class="lp-hl-left">
+            <span class="lp-hand lp-hl-num">1/6</span>
+            <h3 class="lp-h3" data-i18n="hl1_t">Voice Capture</h3>
+            <p class="mut" data-i18n="hl1_d">Speak naturally in English, Hinglish, or Hindi while serving the counter.</p>
+            <div class="lp-hl-bullets">
+              <div data-i18n="hl1_b1">Instant local recognition</div>
+              <div data-i18n="hl1_b2">Tap or push-to-talk</div>
+              <div data-i18n="hl1_b3">Multi-item sentences</div>
+              <div data-i18n="hl1_b4">Optional cloud STT</div>
+            </div>
           </div>
-          <button type="button" class="reel__toggle" id="reelToggle" aria-label="Pause reel">
-            <svg id="reelPauseIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
-            <svg id="reelPlayIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" hidden><path d="M7 5v14l12-7z"/></svg>
+          <div class="lp-hl-right">
+            <div class="lp-mock-card">
+              <div class="lp-mock-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="lp-mock-gauge"><span></span></div>
+              <div class="lp-mock-row"><span class="mskel w60"></span><span class="mpill"></span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2/6 Lime -->
+        <article class="lp-hl-card" style="--hl-idx:1;--hl-bg:var(--lp-main)">
+          <div class="lp-hl-left">
+            <span class="lp-hand lp-hl-num">2/6</span>
+            <h3 class="lp-h3" data-i18n="hl2_t">Credit &amp; Payments</h3>
+            <p class="mut" data-i18n="hl2_d">Track every customer balance with timestamps and instant undo protection.</p>
+            <div class="lp-hl-bullets">
+              <div data-i18n="hl2_b1">Clear balance history</div>
+              <div data-i18n="hl2_b2">Duplicate-name picker</div>
+              <div data-i18n="hl2_b3">8-second undo fuse</div>
+              <div data-i18n="hl2_b4">Advance balance support</div>
+            </div>
+          </div>
+          <div class="lp-hl-right">
+            <div class="lp-mock-card">
+              <div class="lp-mock-row"><span class="mskel w50"></span><span class="mpill mpill--dark"></span></div>
+              <div class="lp-mock-row"><span class="mskel w70"></span><span class="mpill"></span></div>
+              <div class="lp-mock-row"><span class="mskel w40"></span><span class="mpill mpill--soft"></span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3/6 Coral -->
+        <article class="lp-hl-card" style="--hl-idx:2;--hl-bg:var(--lp-coral)">
+          <div class="lp-hl-left">
+            <span class="lp-hand lp-hl-num">3/6</span>
+            <h3 class="lp-h3" data-i18n="hl3_t">Stock Tracking</h3>
+            <p class="mut" data-i18n="hl3_d">Keep shelf counts in sync with low-stock nudges and one-tap restocks.</p>
+            <div class="lp-hl-bullets">
+              <div data-i18n="hl3_b1">Unit &amp; fraction math</div>
+              <div data-i18n="hl3_b2">Low-stock alerts</div>
+              <div data-i18n="hl3_b3">Quick +1 / −1 buttons</div>
+              <div data-i18n="hl3_b4">Auto movement log</div>
+            </div>
+          </div>
+          <div class="lp-hl-right">
+            <div class="lp-mock-card">
+              <div class="lp-mock-bar-line"><span class="mskel w40"></span><div class="mbar"><i style="width:76%"></i></div></div>
+              <div class="lp-mock-bar-line"><span class="mskel w50"></span><div class="mbar"><i style="width:28%"></i></div></div>
+              <div class="lp-mock-bar-line"><span class="mskel w60"></span><div class="mbar"><i style="width:54%"></i></div></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4/6 Sage -->
+        <article class="lp-hl-card" style="--hl-idx:3;--hl-bg:var(--lp-sage)">
+          <div class="lp-hl-left">
+            <span class="lp-hand lp-hl-num">4/6</span>
+            <h3 class="lp-h3" data-i18n="hl4_t">Owner Voice Lock</h3>
+            <p class="mut" data-i18n="hl4_d">Enroll 3 quick samples so casual taps do not alter your ledger.</p>
+            <div class="lp-hl-bullets">
+              <div data-i18n="hl4_b1">3-sample voice setup</div>
+              <div data-i18n="hl4_b2">Adjustable strictness</div>
+              <div data-i18n="hl4_b3">4–6 digit PIN override</div>
+              <div data-i18n="hl4_b4">Live similarity test</div>
+            </div>
+          </div>
+          <div class="lp-hl-right">
+            <div class="lp-mock-card lp-mock-card--center">
+              <div class="lp-mock-shield">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+              </div>
+              <div class="lp-mock-pills"><span class="mpill mpill--dark"></span><span class="mpill mpill--dark"></span><span class="mpill mpill--dark"></span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5/6 Apricot -->
+        <article class="lp-hl-card" style="--hl-idx:4;--hl-bg:var(--lp-apricot)">
+          <div class="lp-hl-left">
+            <span class="lp-hand lp-hl-num">5/6</span>
+            <h3 class="lp-h3" data-i18n="hl5_t">Receipts &amp; WhatsApp</h3>
+            <p class="mut" data-i18n="hl5_d">Record a payment, show a scannable UPI QR, tear the receipt paid, and remind politely.</p>
+            <div class="lp-hl-bullets">
+              <div data-i18n="hl5_b1">Offline UPI QR code</div>
+              <div data-i18n="hl5_b2">Tear-to-settle receipt</div>
+              <div data-i18n="hl5_b3">One-tap WhatsApp text</div>
+              <div data-i18n="hl5_b4">Customer PDF link</div>
+            </div>
+          </div>
+          <div class="lp-hl-right">
+            <div class="lp-mock-card">
+              <div class="lp-mock-receipt">
+                <span class="mskel w70"></span>
+                <span class="mskel w40"></span>
+                <div class="lp-mock-qr" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6/6 Sky -->
+        <article class="lp-hl-card" style="--hl-idx:5;--hl-bg:var(--lp-sky)">
+          <div class="lp-hl-left">
+            <span class="lp-hand lp-hl-num">6/6</span>
+            <h3 class="lp-h3" data-i18n="hl6_t">Reports &amp; Statements</h3>
+            <p class="mut" data-i18n="hl6_d">Spin the period wheel for 1M–1Y totals, trend curves, CSV exports, and A4 PDFs.</p>
+            <div class="lp-hl-bullets">
+              <div data-i18n="hl6_b1">Curved period wheel</div>
+              <div data-i18n="hl6_b2">Credit vs collected chart</div>
+              <div data-i18n="hl6_b3">Formula-safe CSV</div>
+              <div data-i18n="hl6_b4">Printable A4 statements</div>
+            </div>
+          </div>
+          <div class="lp-hl-right">
+            <div class="lp-mock-card">
+              <svg viewBox="0 0 220 96" class="lp-mock-spark" aria-hidden="true">
+                <path d="M8 78 C50 66, 70 28, 114 40 C156 52, 178 18, 212 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M8 86 C52 78, 76 58, 118 62 C160 66, 180 42, 212 46" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- BAND 6: 7-TAB PASTEL FOLDERS STACK -->
+    <section class="lp-folders lp-grid-lines">
+      <div class="lp-folders__inner">
+        <div class="lp-folders__cta lp-rv">
+          <span class="lp-hand" data-i18n="fold_kicker">Organized automatically</span>
+          <h2 class="lp-h2" data-i18n="fold_title">Go back to serving customers</h2>
+          <p class="mut" data-i18n="fold_sub">Every entry drops neatly into the right tab — ready whenever you need to check or share.</p>
+          <a class="lp-btn" href="#counter" data-route="counter">
+            <span class="lp-btn-circle" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
+            </span>
+            <span class="lp-btn-pill"><span class="lp-btn-text" data-i18n="nav_cta">Open Counter</span></span>
+          </a>
+        </div>
+
+        <div class="lp-folder-stack" id="lpFolderStack">
+          <a class="lp-folder-item" href="#counter" data-route="counter" style="--f-bg:var(--lp-steel)"><span class="lp-hand" data-i18n="fd_1">Credit</span><span class="mono">01</span></a>
+          <a class="lp-folder-item" href="#counter" data-route="counter" style="--f-bg:var(--lp-main)"><span class="lp-hand" data-i18n="fd_2">Payments</span><span class="mono">02</span></a>
+          <a class="lp-folder-item" href="#counter" data-route="counter" style="--f-bg:var(--lp-coral)"><span class="lp-hand" data-i18n="fd_3">Stock</span><span class="mono">03</span></a>
+          <a class="lp-folder-item" href="#reports" data-route="reports" style="--f-bg:var(--lp-apricot)"><span class="lp-hand" data-i18n="fd_4">Receipts</span><span class="mono">04</span></a>
+          <a class="lp-folder-item" href="#reports" data-route="reports" style="--f-bg:var(--lp-sky)"><span class="lp-hand" data-i18n="fd_5">Reports</span><span class="mono">05</span></a>
+          <a class="lp-folder-item" href="#manual" data-route="manual" style="--f-bg:var(--lp-sage)"><span class="lp-hand" data-i18n="fd_6">Manual</span><span class="mono">06</span></a>
+          <a class="lp-folder-item" href="#settings" data-route="settings" style="--f-bg:var(--lp-lime-light)"><span class="lp-hand" data-i18n="fd_7">Backup</span><span class="mono">07</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAND 7: 3-PHASE FEATURES GRID (CAPTURE · PROTECT · RECOVER) -->
+    <section class="lp-features">
+      <!-- Phase 1: Capture -->
+      <div class="lp-phase">
+        <div class="lp-phase__rail">
+          <span class="lp-phase-pill mono" data-i18n="ph1_pill">CAPTURE</span>
+          <h3 class="lp-h3" data-i18n="ph1_title">Fast enough for rush hour</h3>
+          <p class="mut" data-i18n="ph1_sub">Log credit, payments, and stock without breaking eye contact.</p>
+        </div>
+        <div class="lp-phase__grid">
+          <div class="lp-feature-card" style="--fc-bg:var(--lp-main)">
+            <span class="lp-hand" data-i18n="fc1_tag">Voice</span>
+            <h4 data-i18n="fc1_t">Natural speech entry</h4>
+            <svg class="lp-geom" viewBox="0 0 60 60" aria-hidden="true"><rect x="6" y="18" width="12" height="24" rx="6" fill="#000"/><rect x="24" y="6" width="12" height="48" rx="6" fill="#000"/><rect x="42" y="22" width="12" height="16" rx="6" fill="#000"/></svg>
+          </div>
+          <div class="lp-feature-card" style="--fc-bg:var(--lp-steel)">
+            <span class="lp-hand" data-i18n="fc2_tag">Multi-item</span>
+            <h4 data-i18n="fc2_t">One sentence, two updates</h4>
+            <svg class="lp-geom" viewBox="0 0 60 60" aria-hidden="true"><circle cx="20" cy="30" r="16" fill="#000"/><circle cx="42" cy="30" r="12" fill="#000"/></svg>
+          </div>
+          <div class="lp-feature-card" style="--fc-bg:var(--lp-apricot)">
+            <span class="lp-hand" data-i18n="fc3_tag">Units</span>
+            <h4 data-i18n="fc3_t">Fractions &amp; conversions</h4>
+            <svg class="lp-geom" viewBox="0 0 60 60" aria-hidden="true"><path d="M6 54 A48 48 0 0 1 54 6 L54 54 Z" fill="#000"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 2: Protect -->
+      <div class="lp-phase">
+        <div class="lp-phase__rail">
+          <span class="lp-phase-pill mono" data-i18n="ph2_pill">PROTECT</span>
+          <h3 class="lp-h3" data-i18n="ph2_title">Built-in safety checks</h3>
+          <p class="mut" data-i18n="ph2_sub">Prevent wrong names, double taps, and accidental edits.</p>
+        </div>
+        <div class="lp-phase__grid">
+          <div class="lp-feature-card" style="--fc-bg:var(--lp-sage)">
+            <span class="lp-hand" data-i18n="fc4_tag">Voice Lock</span>
+            <h4 data-i18n="fc4_t">Owner check + PIN</h4>
+            <svg class="lp-geom" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4L52 14v18c0 14-10 22-22 25C18 54 8 46 8 32V14L30 4z" fill="#000"/></svg>
+          </div>
+          <div class="lp-feature-card" style="--fc-bg:var(--lp-coral)">
+            <span class="lp-hand" data-i18n="fc5_tag">Undo</span>
+            <h4 data-i18n="fc5_t">8-second safety timer</h4>
+            <svg class="lp-geom" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 8a22 22 0 1 1-19 11" fill="none" stroke="#000" stroke-width="10" stroke-linecap="round"/></svg>
+          </div>
+          <div class="lp-feature-card" style="--fc-bg:var(--lp-lime-light)">
+            <span class="lp-hand" data-i18n="fc6_tag">Picker</span>
+            <h4 data-i18n="fc6_t">Duplicate name guard</h4>
+            <svg class="lp-geom" viewBox="0 0 60 60" aria-hidden="true"><rect x="6" y="6" width="21" height="48" rx="6" fill="#000"/><rect x="33" y="6" width="21" height="48" rx="6" fill="#000"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 3: Recover -->
+      <div class="lp-phase">
+        <div class="lp-phase__rail">
+          <span class="lp-phase-pill mono" data-i18n="ph3_pill">RECOVER</span>
+          <h3 class="lp-h3" data-i18n="ph3_title">Collect with clarity</h3>
+          <p class="mut" data-i18n="ph3_sub">Make paying back effortless for every regular customer.</p>
+        </div>
+        <div class="lp-phase__grid">
+          <div class="lp-feature-card" style="--fc-bg:var(--lp-sky)">
+            <span class="lp-hand" data-i18n="fc7_tag">UPI QR</span>
+            <h4 data-i18n="fc7_t">Instant offline QR</h4>
+            <svg class="lp-geom" viewBox="0 0 60 60" aria-hidden="true"><rect x="6" y="6" width="20" height="20" fill="#000"/><rect x="34" y="6" width="20" height="20" fill="#000"/><rect x="6" y="34" width="20" height="20" fill="#000"/><rect x="34" y="34" width="12" height="12" fill="#000"/></svg>
+          </div>
+          <div class="lp-feature-card" style="--fc-bg:var(--lp-apricot)">
+            <span class="lp-hand" data-i18n="fc8_tag">Reminders</span>
+            <h4 data-i18n="fc8_t">One-tap WhatsApp text</h4>
+            <svg class="lp-geom" viewBox="0 0 60 60" aria-hidden="true"><path d="M8 10h44v32H22L8 54V10z" fill="#000"/></svg>
+          </div>
+          <div class="lp-feature-card" style="--fc-bg:var(--lp-main)">
+            <span class="lp-hand" data-i18n="fc9_tag">Statements</span>
+            <h4 data-i18n="fc9_t">A4 PDF &amp; CSV exports</h4>
+            <svg class="lp-geom" viewBox="0 0 60 60" aria-hidden="true"><polygon points="10,54 54,54 54,10" fill="#000"/><circle cx="18" cy="18" r="10" fill="#000"/></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAND 8: WORKFLOWS CAROUSEL (Notched coral graph-paper cards) -->
+    <section class="lp-workflows">
+      <div class="lp-wf-frame">
+        <span class="lp-dot lp-dot--tl" aria-hidden="true"></span>
+        <span class="lp-dot lp-dot--tr" aria-hidden="true"></span>
+        <span class="lp-dot lp-dot--bl" aria-hidden="true"></span>
+        <span class="lp-dot lp-dot--br" aria-hidden="true"></span>
+
+        <div class="lp-wf-head">
+          <div>
+            <span class="lp-hand" data-i18n="wf_kicker">Built for real counters</span>
+            <h2 class="lp-h2" data-i18n="wf_title">Workflows that fit your shop</h2>
+          </div>
+          <div class="lp-wf-nav">
+            <button type="button" class="lp-round-btn" id="wfPrev" aria-label="Previous workflow">←</button>
+            <span class="mono lp-wf-count" id="wfCount">01 / 04</span>
+            <button type="button" class="lp-round-btn" id="wfNext" aria-label="Next workflow">→</button>
+          </div>
+        </div>
+
+        <div class="lp-wf-viewport">
+          <div class="lp-wf-track" id="wfTrack">
+            <article class="lp-wf-card lp-grid-lines">
+              <span class="mono lp-wf-idx">01/04</span>
+              <h3 class="lp-h3" data-i18n="wf1_t">General &amp; Grocery Stores</h3>
+              <p class="mut" data-i18n="wf1_d">Log daily household credit, track staples, and send monthly payment summaries without paper clutter.</p>
+            </article>
+            <article class="lp-wf-card lp-grid-lines">
+              <span class="mono lp-wf-idx">02/04</span>
+              <h3 class="lp-h3" data-i18n="wf2_t">Dairy &amp; Sweets</h3>
+              <p class="mut" data-i18n="wf2_d">Update morning crates and regular customer balances hands-free during peak rush hours.</p>
+            </article>
+            <article class="lp-wf-card lp-grid-lines">
+              <span class="mono lp-wf-idx">03/04</span>
+              <h3 class="lp-h3" data-i18n="wf3_t">Chemist &amp; Pharmacy</h3>
+              <p class="mut" data-i18n="wf3_d">Keep clean timestamped records for regular families with printable A4 account statements.</p>
+            </article>
+            <article class="lp-wf-card lp-grid-lines">
+              <span class="mono lp-wf-idx">04/04</span>
+              <h3 class="lp-h3" data-i18n="wf4_t">Hardware &amp; Wholesale</h3>
+              <p class="mut" data-i18n="wf4_d">Track bulk stock movements, larger balances, and share instant UPI QR payment receipts.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAND 9: SIMPLE EDITIONS (Loopsii Pricing visual twin) -->
+    <section class="lp-pricing lp-grid-lines">
+      <div class="lp-pricing__inner">
+        <div class="lp-pricing__head">
+          <div class="lp-plan-toggle">
+            <span data-i18n="pl_std">Standard</span>
+            <button type="button" class="lp-spring-switch" id="planSwitch" role="switch" aria-checked="false" aria-label="Toggle Cloud Voice edition"><i></i></button>
+            <span data-i18n="pl_cloud">Cloud Voice</span>
+            <span class="lp-hand lp-plan-tag" data-i18n="pl_byok">Optional BYOK</span>
+          </div>
+        </div>
+
+        <div class="lp-pricing-grid">
+          <div class="lp-plan-card" id="planHeroCard">
+            <span class="lp-hand" id="planEyebrow">Local Browser Edition</span>
+            <div class="lp-plan-price mono" id="planPrice">₹0</div>
+            <p id="planDesc">Your full ledger, parser, UPI QR codes, CSV exports, and printable PDFs run right in your browser.</p>
+          </div>
+          <div class="lp-plan-inc">
+            <h3 data-i18n="pl_inc_h">What’s included</h3>
+            <ul class="lp-inc-list" id="planIncList"></ul>
+          </div>
+        </div>
+
+        <a class="lp-black-cta" href="#counter" data-route="counter">
+          <span data-i18n="hero_cta_primary">Open Counter Ledger</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- BAND 10: PINNED ROADMAP ROTATING WHEEL -->
+    <section class="lp-roadmap lp-grid-lines" id="lpRoadmap">
+      <div class="lp-roadmap-track" id="lpRoadmapTrack">
+        <div class="lp-roadmap-sticky">
+          <div class="lp-rm-head">
+            <span class="lp-hand" data-i18n="rm_kicker">The roadmap</span>
+            <h2 class="lp-h2" data-i18n="rm_title">No fake promises. Just the actual plan.</h2>
+          </div>
+
+          <div class="lp-rm-pills" id="rmPills">
+            <button type="button" class="lp-rm-pill lp-roadmap-pill is-active mono" data-rm="0">01</button>
+            <button type="button" class="lp-rm-pill lp-roadmap-pill mono" data-rm="1">02</button>
+            <button type="button" class="lp-rm-pill lp-roadmap-pill mono" data-rm="2">03</button>
+            <button type="button" class="lp-rm-pill lp-roadmap-pill mono" data-rm="3">04</button>
+          </div>
+
+          <div class="lp-rm-stage">
+            <div class="lp-rm-arc" aria-hidden="true"></div>
+            <div class="lp-rm-wheel lp-roadmap-wheel" id="lpRmWheel">
+              <article class="lp-rm-card lp-roadmap-card" style="--rm-bg:var(--lp-steel);--rm-ang:-18deg" data-rm-idx="0">
+                <div class="lp-rm-top"><span class="lp-rm-num mono">01</span><span class="lp-rm-status mono">Live</span></div>
+                <div class="lp-rm-body"><h3 data-i18n="rm1_t">Voice Core &amp; Ledger</h3><ul data-i18n-list="rm1"><li>English, Hinglish &amp; Hindi parsing</li><li>Credit, payments &amp; stock tracking</li><li>8-second undo &amp; safety checks</li></ul></div>
+              </article>
+              <article class="lp-rm-card lp-roadmap-card" style="--rm-bg:var(--lp-apricot);--rm-ang:-6deg" data-rm-idx="1">
+                <div class="lp-rm-top"><span class="lp-rm-num mono">02</span><span class="lp-rm-status mono">Live</span></div>
+                <div class="lp-rm-body"><h3 data-i18n="rm2_t">Receipts &amp; Statements</h3><ul data-i18n-list="rm2"><li>Offline scannable UPI QR codes</li><li>Interactive tear-to-settle receipt</li><li>A4 PDF &amp; formula-safe CSV</li></ul></div>
+              </article>
+              <article class="lp-rm-card lp-roadmap-card" style="--rm-bg:var(--lp-sage);--rm-ang:6deg" data-rm-idx="2">
+                <div class="lp-rm-top"><span class="lp-rm-num mono">03</span><span class="lp-rm-status mono">Live</span></div>
+                <div class="lp-rm-body"><h3 data-i18n="rm3_t">Owner Voice Lock</h3><ul data-i18n-list="rm3"><li>3-sample local voice check</li><li>Salted 4–6 digit PIN override</li><li>Optional Sarvam &amp; Gemini BYOK</li></ul></div>
+              </article>
+              <article class="lp-rm-card lp-roadmap-card" style="--rm-bg:var(--lp-coral);--rm-ang:18deg" data-rm-idx="3">
+                <div class="lp-rm-top"><span class="lp-rm-num mono">04</span><span class="lp-rm-status mono">Up Next</span></div>
+                <div class="lp-rm-body"><h3 data-i18n="rm4_t">Multi-Counter Sync</h3><ul data-i18n-list="rm4"><li>Customer self-view links</li><li>Encrypted optional cloud backup</li><li>More regional Indian languages</li></ul></div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAND 11: READY CTA + CONFETTI CLOCK -->
+    <section class="lp-ready lp-grid-lines">
+      <div class="lp-ready__grid">
+        <div class="lp-ready__cta lp-rv">
+          <span class="lp-hand" data-i18n="rdy_kicker">Ready when you are</span>
+          <h2 class="lp-h2" data-i18n="rdy_title">Ready for an easier way to run your shop?</h2>
+          <p class="mut" data-i18n="rdy_sub">Start with a clean empty ledger in under a minute — or explore with a sample shop anytime.</p>
+          <a class="lp-btn" href="#counter" data-route="counter">
+            <span class="lp-btn-circle" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
+            </span>
+            <span class="lp-btn-pill"><span class="lp-btn-text" data-i18n="nav_cta">Open Counter</span></span>
+          </a>
+        </div>
+
+        <div class="lp-clock-card lp-rv">
+          <div class="lp-clock-copy">
+            <b class="lp-counter mono" data-target="13">13M+</b>
+            <span class="lp-hand" data-i18n="clk_sub">Indian shops still rely on paper ledgers</span>
+            <small class="mono">FICCI</small>
+          </div>
+          <canvas id="confettiClock" width="240" height="240" aria-label="Live analog clock with geometric shapes"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAND 12: FAQ (Sticky left + hairline accordion right) -->
+    <section class="lp-faq">
+      <div class="lp-faq__inner">
+        <div class="lp-faq__left">
+          <span class="lp-hand" data-i18n="faq_kicker">FAQ</span>
+          <h2 class="lp-h2" data-i18n="faq_title">Good questions, straight answers.</h2>
+        </div>
+        <div class="lp-faq-list" id="faqList"></div>
+      </div>
+    </section>
+
+    <!-- BAND 13: OUTRO PIXEL DISSOLVE -->
+    <section class="lp-outro" id="lpOutro">
+      <div class="lp-outro-words" aria-hidden="true">
+        <span class="lp-outro-word" data-i18n="ow_1">Speak</span>
+        <span class="lp-outro-word" data-i18n="ow_2">once,</span>
+        <span class="lp-outro-word" data-i18n="ow_3">track</span>
+        <span class="lp-outro-word" data-i18n="ow_4">everything</span>
+      </div>
+      <div class="lp-outro-canvas-wrap">
+        <canvas id="pixelDissolve" aria-hidden="true"></canvas>
+        <div class="lp-outro-card lp-rv">
+          <img src="assets/logo.svg" alt="" width="38" height="38">
+          <h2 class="lp-h2" data-i18n="out_title">Start your ledger here</h2>
+          <p class="lp-hand lp-outro-sub" data-i18n="out_sub">Clean, private, and ready for your counter.</p>
+          <a class="lp-btn" href="#counter" data-route="counter">
+            <span class="lp-btn-circle" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
+            </span>
+            <span class="lp-btn-pill"><span class="lp-btn-text" data-i18n="nav_cta">Open Counter</span></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════
+       #COUNTER — FULL MERCHANT CONSOLE (100% PRESERVED!)
+       ═══════════════════════════════════════════════════ -->
+  <section class="view console-view lp-grid-lines" id="v-counter" aria-label="Counter Ledger">
+    <div class="console-inner">
+      <div class="shop-strip" id="tourStoreStrip">
+        <div class="shop-strip__edit" id="shopNameWrap">
+          <button type="button" class="store-name-btn" id="storeNameBtn" title="Click to rename store">
+            <span id="counterShopName">My Store</span>
+            <svg class="edit-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </button>
+          <input type="text" class="in store-name-in" id="storeNameInput" hidden maxlength="80" aria-label="Edit store name">
+        </div>
+        <div class="shop-strip__right">
+          <a class="lock-pill mono" id="lockStatusPill" href="#settings" data-route="settings">
+            <span id="lockStatusDot" class="status-dot" aria-hidden="true"></span>
+            <span id="lockStatusText">Voice Lock: Off</span>
+          </a>
+          <button type="button" class="lp-pill-lite" id="startTourBtn" data-i18n="btn_tutorial">? Tutorial</button>
+        </div>
+      </div>
+
+      <!-- 3 Watermarked KPI Tiles -->
+      <div class="counter-kpi-grid" id="tourKpis">
+        <div class="card kpi-tile kpi-tile--lime">
+          <small data-i18n="kpi_credit">Total Credit Due</small>
+          <b class="mono" id="kCredit">₹0</b>
+          <svg class="kpi-wm" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18c10-4 20-2 26 4 6-6 16-8 26-4v44c-10-4-20-2-26 4-6-6-16-8-26-4V18z"/><path d="M40 22v44"/></svg>
+        </div>
+        <div class="card kpi-tile">
+          <small data-i18n="kpi_collected">Collected Today</small>
+          <b class="mono" id="kCollected">₹0</b>
+          <svg class="kpi-wm" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="40" cy="40" r="28"/><path d="M28 41l8 8 16-18"/></svg>
+        </div>
+        <div class="card kpi-tile kpi-tile--apricot">
+          <small data-i18n="kpi_low">Low Stock Alerts</small>
+          <b class="mono" id="kLow">0</b>
+          <svg class="kpi-wm" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 30l24-12 24 12v28l-24 12-24-12V30z"/><path d="M16 30l24 12 24-12M40 42v28"/></svg>
+        </div>
+      </div>
+
+      <!-- Collapsible Panels (BOTH minimized by default!) -->
+      <div class="counter-panels" id="tourPanels" data-layout="accordion">
+        <div class="card cp-card" id="creditPanel">
+          <div class="cp-head" role="button" tabindex="0" aria-expanded="false" data-cp="credit">
+            <div class="cp-head__left">
+              <span class="cp-ico cp-ico--steel" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 8v6M17 11h6"/></svg>
+              </span>
+              <div>
+                <h3 data-i18n="panel_customers">Customer Credit Ledger</h3>
+                <span class="cp-count mono" id="custCountBadge">0 customers</span>
+              </div>
+            </div>
+            <div class="cp-head__right">
+              <button class="lp-pill-lite" id="addCustBtn" type="button" data-i18n="btn_add_customer">+ Add Customer</button>
+              <span class="cp-chev" aria-hidden="true">▾</span>
+            </div>
+          </div>
+          <div class="cp-clip">
+            <div class="cp-body">
+              <div class="search-row">
+                <input id="custSearch" class="in" type="search" placeholder="Search customer, address, phone…" aria-label="Search customers">
+              </div>
+              <div id="custList" class="cust-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card cp-card" id="stockPanel">
+          <div class="cp-head" role="button" tabindex="0" aria-expanded="false" data-cp="stock">
+            <div class="cp-head__left">
+              <span class="cp-ico cp-ico--coral" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+              </span>
+              <div>
+                <h3 data-i18n="panel_inventory">Store Inventory</h3>
+                <span class="cp-count mono" id="itemCountBadge">0 items</span>
+              </div>
+            </div>
+            <div class="cp-head__right">
+              <button class="lp-pill-lite" id="addItemBtn" type="button" data-i18n="btn_add_item">+ Add Item</button>
+              <span class="cp-chev" aria-hidden="true">▾</span>
+            </div>
+          </div>
+          <div class="cp-clip">
+            <div class="cp-body">
+              <div id="itemList" class="item-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="split-toggle-row">
+        <button type="button" class="lp-pill-lite" id="toggleBothPanelsBtn" data-i18n="btn_open_both">Open Both Side by Side</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════
+       #REPORTS
+       ═══════════════════════════════════════════════════ -->
+  <section class="view console-view lp-grid-lines" id="v-reports" aria-label="Reports &amp; Statements">
+    <div class="console-inner">
+      <div class="rep-header">
+        <div class="rep-header__info">
+          <span class="lp-hand" data-i18n="rep_kicker">Analytics &amp; statements</span>
+          <h2 class="lp-h2" data-i18n="rep_title">Reports &amp; Statements</h2>
+          <p class="mut mono" id="repRangeLabel">—</p>
+          <div class="custom-dates" id="customDates" hidden>
+            <label class="inline-lbl"><span data-i18n="lbl_from">From</span> <input type="date" id="dateFrom" class="in in-compact"></label>
+            <label class="inline-lbl"><span data-i18n="lbl_to">To</span> <input type="date" id="dateTo" class="in in-compact"></label>
+            <button class="pill pill-sm cta" id="applyCustomDate" type="button" data-i18n="btn_apply">Apply</button>
+          </div>
+        </div>
+
+        <div class="ow-shell" aria-label="Statement period wheel">
+          <div class="ow" id="reportPeriodWheel" tabindex="0" role="listbox" aria-label="Select report period">
+            <div class="ow__band" aria-hidden="true"></div>
+            <div class="ow__items" id="reportWheelItems"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reports-kpi-grid">
+        <div class="card kpi-tile kpi-tile--lime">
+          <small data-i18n="rk_credit">Total Credit Issued</small>
+          <b class="mono" id="rCredit">₹0</b>
+          <svg class="kpi-wm" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18c10-4 20-2 26 4 6-6 16-8 26-4v44c-10-4-20-2-26 4-6-6-16-8-26-4V18z"/><path d="M40 22v44"/></svg>
+        </div>
+        <div class="card kpi-tile">
+          <small data-i18n="rk_collected">Total Collected</small>
+          <b class="mono" id="rCollected">₹0</b>
+          <svg class="kpi-wm" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="40" cy="40" r="28"/><path d="M28 41l8 8 16-18"/></svg>
+        </div>
+        <div class="card kpi-tile kpi-tile--apricot">
+          <small data-i18n="rk_net">Net Pending</small>
+          <b class="mono" id="rNet">₹0</b>
+          <svg class="kpi-wm" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="40" cy="40" r="26"/><path d="M40 26v16l10 6"/></svg>
+        </div>
+        <div class="cm card" id="recoveryMeterWrap"></div>
+      </div>
+
+      <div class="rep-actions card">
+        <div class="rep-actions__left">
+          <select id="stmtCustomerSel" class="in sel-auto" aria-label="Statement scope">
+            <option value="">Full Shop Statement</option>
+          </select>
+          <button class="pill pill-sm cta" id="exportCsvBtn" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span data-i18n="btn_export_csv">Export CSV</span>
+          </button>
+          <button class="pill pill-sm pill-soft" id="exportPdfBtn" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
+            <span data-i18n="btn_export_pdf">Print / Save PDF</span>
+          </button>
+          <button class="pill pill-sm pill-soft" id="previewReceiptBtn" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2V3z"/><path d="M9 8h6M9 12h6"/></svg>
+            <span data-i18n="btn_preview_receipt">Preview Receipt</span>
           </button>
         </div>
+        <div class="export-status mono" id="exportStatus" aria-live="polite"></div>
       </div>
-    </div>
 
-    <!-- Bare floating squiggly wave TextLoop -->
-    <div class="wave-loop reveal" aria-label="Features">
-      <svg class="wave-loop__svg" viewBox="0 0 1440 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs>
-          <path id="waveTrackPath" d="M -240 60 Q -60 12 120 60 T 480 60 T 840 60 T 1200 60 T 1560 60 T 1920 60 T 2280 60"/>
-        </defs>
-        <text class="wave-loop__text">
-          <textPath id="waveTextPath" href="#waveTrackPath" startOffset="0%"></textPath>
-        </text>
-      </svg>
-    </div>
-
-    <!-- 3-Card Hover-Opening Stacked Deck -->
-    <section class="section-block reveal">
-      <div class="sec-head sec-head--center">
-        <span class="sec-kicker" data-i18n="deck_kicker">BUILT FOR DAILY FLOW</span>
-        <h2 data-i18n="deck_title">Everything a busy counter needs.</h2>
-      </div>
-      <div class="deck" id="featureDeck" tabindex="0" aria-label="Feature cards">
-        <article class="deck__card deck__card--1 spotlight-card" data-deck-idx="0">
-          <span class="deck__icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>
-          </span>
-          <h3 data-i18n="d1_title">Voice Ledger</h3>
-          <p data-i18n="d1_desc">Speak naturally to add credit, mark payments, or update stock.</p>
-        </article>
-
-        <article class="deck__card deck__card--2 spotlight-card" data-deck-idx="1">
-          <span class="deck__icon deck__icon--lav" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
-          </span>
-          <h3 data-i18n="d2_title">Owner Voice Lock</h3>
-          <p data-i18n="d2_desc">A security toggle so only your voice can add entries.</p>
-        </article>
-
-        <article class="deck__card deck__card--3 spotlight-card" data-deck-idx="2">
-          <span class="deck__icon deck__icon--pink" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7l-5.2 1 1.1-4.8A8 8 0 1 1 21 12z"/><path d="M9 12l2 2 4-4"/></svg>
-          </span>
-          <h3 data-i18n="d3_title">WhatsApp Reminders</h3>
-          <p data-i18n="d3_desc">Send polite reminders and receipts straight to customers on WhatsApp.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- Simple 3-Step Flow with scroll-filling hairline connector -->
-    <section class="section-block reveal" id="how-it-works">
-      <div class="sec-head sec-head--center">
-        <span class="sec-kicker" data-i18n="how_kicker">SIMPLE 3-STEP FLOW</span>
-        <h2 data-i18n="how_title">Ready in minutes, calm all day.</h2>
-      </div>
-      <div class="flow-wrap">
-        <div class="flow-line" aria-hidden="true"><i id="flowFill"></i></div>
-        <div class="grid3 flow-grid">
-          <div class="flow-step reveal-item">
-            <span class="step-num mono">01</span>
-            <h3 data-i18n="step1_title">Set up your shop</h3>
-            <p class="mut" data-i18n="step1_desc">Add your store name and payment ID once. Start with a clean empty ledger.</p>
-          </div>
-          <div class="flow-step reveal-item">
-            <span class="step-num mono">02</span>
-            <h3 data-i18n="step2_title">Speak at the counter</h3>
-            <p class="mut" data-i18n="step2_desc">Tap the mic and say a sale. Customer credit and stock stay neatly updated.</p>
-          </div>
-          <div class="flow-step reveal-item">
-            <span class="step-num mono">03</span>
-            <h3 data-i18n="step3_title">Share &amp; collect</h3>
-            <p class="mut" data-i18n="step3_desc">Send polite WhatsApp reminders, tear receipts paid, or export monthly reports.</p>
-          </div>
+      <div id="reportsEmptyState" class="card empty-state" hidden>
+        <div class="empty-ico" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
         </div>
-      </div>
-    </section>
-
-    <!-- Staggered Smooth FAQ Accordion -->
-    <section class="section-block reveal">
-      <div class="sec-head sec-head--center">
-        <span class="sec-kicker" data-i18n="faq_kicker">QUESTIONS</span>
-        <h2 data-i18n="faq_title">Short, honest answers.</h2>
-      </div>
-      <div class="faq-list" id="faqList"></div>
-    </section>
-
-    <!-- Frosted Bottom Stats Strip (calm glass band, right above Final CTA) -->
-    <section class="stats-strip reveal" aria-label="Highlights">
-      <div class="stats-strip__item">
-        <b class="mono">13M+</b>
-        <span data-i18n="st1_label">Neighborhood shops across India</span>
-        <small>FICCI</small>
-      </div>
-      <div class="stats-strip__div" aria-hidden="true"></div>
-      <div class="stats-strip__item">
-        <b class="mono" data-i18n="st2_val">3 Steps</b>
-        <span data-i18n="st2_label">Simple shop setup</span>
-      </div>
-      <div class="stats-strip__div" aria-hidden="true"></div>
-      <div class="stats-strip__item">
-        <b class="mono" data-i18n="st3_val">3–12 mo</b>
-        <span data-i18n="st3_label">Instant PDF &amp; CSV statements</span>
-      </div>
-    </section>
-
-    <!-- Calm Final CTA Band -->
-    <section class="final-cta reveal">
-      <div>
-        <h2 data-i18n="fcta_title">Now that you know how it works, let’s get started.</h2>
-        <p class="mut" data-i18n="fcta_sub">Open a clean counter right away, or set up your shop details in under a minute.</p>
-      </div>
-      <div class="ctas">
-        <a class="pill cta spec-btn" href="#counter" data-route="counter" data-i18n="hero_cta_primary">Open Counter Ledger →</a>
-        <a class="pill pill-soft" href="#onboarding" data-route="onboarding" data-i18n="fcta_setup">Set Up Shop</a>
-      </div>
-    </section>
-  </section>
-
-  <!-- ═══════════ COUNTER LEDGER ═══════════ -->
-  <section class="view" id="v-counter" aria-label="Counter Ledger">
-    <div class="shop-strip" id="tourStoreStrip">
-      <div class="shop-strip__edit" id="shopNameWrap">
-        <button type="button" class="store-name-btn" id="storeNameBtn" title="Click to rename store">
-          <span id="counterShopName">My Store</span>
-          <svg class="edit-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-        </button>
-        <input type="text" class="in store-name-in" id="storeNameInput" hidden maxlength="80" aria-label="Edit store name">
-      </div>
-      <div class="shop-strip__right">
-        <a class="lock-pill mono" id="lockStatusPill" href="#settings" data-route="settings">
-          <span id="lockStatusDot" class="status-dot" aria-hidden="true"></span>
-          <span id="lockStatusText">Voice Lock: Off</span>
-        </a>
-        <button type="button" class="pill pill-sm pill-soft" id="startTourBtn" data-i18n="btn_tutorial">? Tutorial</button>
-      </div>
-    </div>
-
-    <!-- 3 Watermarked KPI Tiles -->
-    <div class="counter-kpi-grid" id="tourKpis">
-      <div class="card kpi-tile kpi-tile--forest">
-        <small data-i18n="kpi_credit">Total Credit Due</small>
-        <b class="mono" id="kCredit">₹0</b>
-        <svg class="kpi-wm" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18c10-4 20-2 26 4 6-6 16-8 26-4v44c-10-4-20-2-26 4-6-6-16-8-26-4V18z"/><path d="M40 22v44"/></svg>
-      </div>
-      <div class="card kpi-tile">
-        <small data-i18n="kpi_collected">Collected Today</small>
-        <b class="mono" id="kCollected">₹0</b>
-        <svg class="kpi-wm" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="40" cy="40" r="28"/><path d="M28 41l8 8 16-18"/></svg>
-      </div>
-      <div class="card kpi-tile kpi-tile--amber">
-        <small data-i18n="kpi_low">Low Stock Alerts</small>
-        <b class="mono" id="kLow">0</b>
-        <svg class="kpi-wm" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 30l24-12 24 12v28l-24 12-24-12V30z"/><path d="M16 30l24 12 24-12M40 42v28"/></svg>
-      </div>
-    </div>
-
-    <!-- Collapsible Panels (BOTH minimized by default!) -->
-    <div class="counter-panels" id="tourPanels" data-layout="accordion">
-      <!-- Customer Credit Ledger Bar -->
-      <div class="card cp-card" id="creditPanel">
-        <div class="cp-head" role="button" tabindex="0" aria-expanded="false" data-cp="credit">
-          <div class="cp-head__left">
-            <span class="cp-ico" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 8v6M17 11h6"/></svg>
-            </span>
-            <div>
-              <h3 data-i18n="panel_customers">Customer Credit Ledger</h3>
-              <span class="cp-count mono" id="custCountBadge">0 customers</span>
-            </div>
-          </div>
-          <div class="cp-head__right">
-            <button class="pill pill-sm pill-soft" id="addCustBtn" type="button" data-i18n="btn_add_customer">+ Add Customer</button>
-            <span class="cp-chev" aria-hidden="true">▾</span>
-          </div>
-        </div>
-        <div class="cp-clip">
-          <div class="cp-body">
-            <div class="search-row">
-              <input id="custSearch" class="in" type="search" placeholder="Search customer, address, phone…" aria-label="Search customers">
-            </div>
-            <div id="custList" class="cust-list"></div>
-          </div>
+        <p data-i18n="rep_empty">Your reports appear automatically after your first entry.</p>
+        <div class="empty-acts">
+          <a class="pill pill-sm cta" href="#counter" data-route="counter" data-i18n="nav_cta">Open Counter</a>
+          <button type="button" class="quiet-link" data-load-sample data-i18n="btn_load_sample">Load sample shop</button>
         </div>
       </div>
 
-      <!-- Store Inventory Bar -->
-      <div class="card cp-card" id="stockPanel">
-        <div class="cp-head" role="button" tabindex="0" aria-expanded="false" data-cp="stock">
-          <div class="cp-head__left">
-            <span class="cp-ico cp-ico--lav" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
-            </span>
-            <div>
-              <h3 data-i18n="panel_inventory">Store Inventory</h3>
-              <span class="cp-count mono" id="itemCountBadge">0 items</span>
-            </div>
-          </div>
-          <div class="cp-head__right">
-            <button class="pill pill-sm pill-soft" id="addItemBtn" type="button" data-i18n="btn_add_item">+ Add Item</button>
-            <span class="cp-chev" aria-hidden="true">▾</span>
-          </div>
-        </div>
-        <div class="cp-clip">
-          <div class="cp-body">
-            <div id="itemList" class="item-list"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="split-toggle-row">
-      <button type="button" class="pill pill-sm pill-soft" id="toggleBothPanelsBtn" data-i18n="btn_open_both">Open Both Side by Side</button>
-    </div>
-  </section>
-
-  <!-- ═══════════ REPORTS & STATEMENTS ═══════════ -->
-  <section class="view" id="v-reports" aria-label="Reports &amp; Statements">
-    <div class="rep-header">
-      <div class="rep-header__info">
-        <h2 data-i18n="rep_title">Reports &amp; Statements</h2>
-        <p class="mut" id="repRangeLabel">—</p>
-        <div class="custom-dates" id="customDates" hidden>
-          <label class="inline-lbl"><span data-i18n="lbl_from">From</span> <input type="date" id="dateFrom" class="in in-compact"></label>
-          <label class="inline-lbl"><span data-i18n="lbl_to">To</span> <input type="date" id="dateTo" class="in in-compact"></label>
-          <button class="pill pill-sm cta" id="applyCustomDate" type="button" data-i18n="btn_apply">Apply</button>
-        </div>
-      </div>
-
-      <!-- Always-visible Right-Side Curved OptionWheel -->
-      <div class="ow-shell" aria-label="Statement period wheel">
-        <div class="ow" id="reportPeriodWheel" tabindex="0" role="listbox" aria-label="Select report period">
-          <div class="ow__band" aria-hidden="true"></div>
-          <div class="ow__items" id="reportWheelItems"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3 Watermarked KPI Tiles + isolated Recovery Rate ContextMeter (align-items: start) -->
-    <div class="reports-kpi-grid">
-      <div class="card kpi-tile kpi-tile--forest">
-        <small data-i18n="rk_credit">Total Credit Issued</small>
-        <b class="mono" id="rCredit">₹0</b>
-        <svg class="kpi-wm" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18c10-4 20-2 26 4 6-6 16-8 26-4v44c-10-4-20-2-26 4-6-6-16-8-26-4V18z"/><path d="M40 22v44"/></svg>
-      </div>
-      <div class="card kpi-tile">
-        <small data-i18n="rk_collected">Total Collected</small>
-        <b class="mono" id="rCollected">₹0</b>
-        <svg class="kpi-wm" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="40" cy="40" r="28"/><path d="M28 41l8 8 16-18"/></svg>
-      </div>
-      <div class="card kpi-tile kpi-tile--amber">
-        <small data-i18n="rk_net">Net Pending</small>
-        <b class="mono" id="rNet">₹0</b>
-        <svg class="kpi-wm" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="40" cy="40" r="26"/><path d="M40 26v16l10 6"/></svg>
-      </div>
-      <div class="cm card" id="recoveryMeterWrap"></div>
-    </div>
-
-    <!-- Compact Action Strip -->
-    <div class="rep-actions card">
-      <div class="rep-actions__left">
-        <select id="stmtCustomerSel" class="in sel-auto" aria-label="Statement scope">
-          <option value="">Full Shop Statement</option>
-        </select>
-        <button class="pill pill-sm cta" id="exportCsvBtn" type="button">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-          <span data-i18n="btn_export_csv">Export CSV</span>
-        </button>
-        <button class="pill pill-sm pill-soft" id="exportPdfBtn" type="button">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
-          <span data-i18n="btn_export_pdf">Print / Save PDF</span>
-        </button>
-        <button class="pill pill-sm pill-soft" id="previewReceiptBtn" type="button">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2V3z"/><path d="M9 8h6M9 12h6"/></svg>
-          <span data-i18n="btn_preview_receipt">Preview Receipt</span>
-        </button>
-      </div>
-      <div class="export-status mono" id="exportStatus" aria-live="polite"></div>
-    </div>
-
-    <!-- Empty state when no entries exist -->
-    <div id="reportsEmptyState" class="card empty-state" hidden>
-      <div class="empty-ico" aria-hidden="true">
-        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
-      </div>
-      <p data-i18n="rep_empty">Your reports appear automatically after your first entry.</p>
-      <div class="empty-acts">
-        <a class="pill pill-sm cta" href="#counter" data-route="counter" data-i18n="nav_cta">Open Counter</a>
-        <button type="button" class="quiet-link" data-load-sample data-i18n="btn_load_sample">Load sample shop</button>
-      </div>
-    </div>
-
-    <!-- Tabbed Content Zone -->
-    <div id="reportsTabsShell">
-      <div class="rep-tab-row">
-        <div class="rs" id="repTabSeg" role="tablist" aria-label="Report views">
-          <span class="rs__thumb" aria-hidden="true"></span>
-          <button class="rs__btn" type="button" role="tab" data-rtab="overview" aria-selected="true" data-i18n="rtab_overview">Overview</button>
-          <button class="rs__btn" type="button" role="tab" data-rtab="receipt" aria-selected="false" data-i18n="rtab_receipt">Receipt Preview</button>
-          <button class="rs__btn" type="button" role="tab" data-rtab="table" aria-selected="false" data-i18n="rtab_table">Ledger Table</button>
-        </div>
-      </div>
-
-      <!-- Tab: Overview -->
-      <div class="rtab-pane is-active" id="rtab-overview">
-        <div class="card pnl">
-          <div class="ph">
-            <h3 data-i18n="chart_title">Credit vs Collected Trend</h3>
-            <div class="chart-legend mono">
-              <span><i class="lg-sw lg-credit"></i><span data-i18n="lg_credit">Credit</span></span>
-              <span><i class="lg-sw lg-collected"></i><span data-i18n="lg_collected">Collected</span></span>
-            </div>
-          </div>
-          <div class="chart-wrap">
-            <canvas id="repChart"></canvas>
-          </div>
-          <div id="chartTip" class="tip mono" role="tooltip"></div>
-        </div>
-
-        <div class="grid2 rep-bars-grid">
-          <div class="card pnl">
-            <h3 data-i18n="top_cust_title">Top Credit Customers</h3>
-            <div id="topCustBars" class="bar-list"></div>
-          </div>
-          <div class="card pnl">
-            <h3 data-i18n="top_item_title">Top Stock Movement</h3>
-            <div id="topItemBars" class="bar-list"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tab: Receipt Preview -->
-      <div class="rtab-pane" id="rtab-receipt">
-        <div class="card pnl">
-          <div class="ph">
-            <div>
-              <h3 data-i18n="ticket_title">Interactive Receipt</h3>
-              <small data-i18n="ticket_sub">Drag the bottom stub downward or tap the button to mark a balance paid.</small>
-            </div>
-            <select id="ticketCustSel" class="in sel-auto" aria-label="Select customer for receipt"></select>
-          </div>
-          <div class="ticket-stage" id="ticketStage"></div>
-        </div>
-      </div>
-
-      <!-- Tab: Ledger Table -->
-      <div class="rtab-pane" id="rtab-table">
-        <div class="card pnl">
-          <div class="ph toolbar-wrap">
-            <h3 data-i18n="ledger_db_title">Ledger Entries</h3>
-            <div class="toolbar-controls">
-              <input id="ledgerSearch" class="in in-compact" type="search" placeholder="Search entries…" aria-label="Search ledger entries">
-              <select id="ledgerTypeSel" class="in sel-auto" aria-label="Filter by type">
-                <option value="">All Types</option>
-                <option value="udhaar">Credit</option>
-                <option value="jama">Payment</option>
-                <option value="stock">Stock</option>
-              </select>
-              <select id="ledgerCustSel" class="in sel-auto" aria-label="Filter by customer">
-                <option value="">All Customers</option>
-              </select>
-            </div>
-          </div>
-          <div class="table-scroll">
-            <table id="ledgerTable"></table>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══════════ OWNER MANUAL ═══════════ -->
-  <section class="view" id="v-manual" aria-label="Owner Manual">
-    <div class="manual-hero card card-pad">
-      <div class="manual-brand">
-        <img src="assets/logo.svg" alt="BolKhata" width="42" height="42">
-        <div>
-          <span class="sec-kicker" data-i18n="man_kicker">OWNER GUIDE</span>
-          <h2 data-i18n="man_title">Simple 7-Step Shop Playbook</h2>
-          <p class="mut" data-i18n="man_sub">Quick, friendly steps you can read in 2 minutes or print as an 8-page booklet.</p>
-        </div>
-      </div>
-      <div class="manual-actions">
-        <button class="pill pill-sm cta" id="printManualBtn" type="button" data-i18n="man_print">Print / Save Manual PDF</button>
-        <a class="pill pill-sm pill-soft" href="#counter" data-route="counter" data-i18n="man_try">Open Counter →</a>
-      </div>
-    </div>
-
-    <div class="card card-pad manual-progress">
-      <div class="mp-row">
-        <strong data-i18n="man_progress_lbl">Checklist Progress</strong>
-        <span class="mono" id="manualProgressTxt">0 / 0</span>
-      </div>
-      <div class="prog-bar"><i id="manualProgressBar" style="width:0%"></i></div>
-    </div>
-
-    <div id="manualSections" class="manual-sections"></div>
-  </section>
-
-  <!-- ═══════════ SETTINGS ═══════════ -->
-  <section class="view" id="v-settings" aria-label="Settings">
-    <div class="page-head">
-      <div>
-        <h2 data-i18n="set_title">Settings</h2>
-        <p class="mut" data-i18n="set_sub">Manage your shop details, language, theme, voice engine, and backups.</p>
-      </div>
-      <a class="pill pill-sm pill-soft" href="#onboarding" data-route="onboarding" data-i18n="set_open_wiz">Open Setup Wizard</a>
-    </div>
-
-    <div class="settings-grid">
-      <!-- Shop Profile -->
-      <div class="card card-pad settings-card">
-        <h3 data-i18n="set_shop_h">Shop Profile</h3>
-        <div class="form-grid2">
-          <label><span data-i18n="lbl_shop">Shop Name</span><input class="in" data-set="shop" type="text"></label>
-          <label><span data-i18n="lbl_owner">Owner Name</span><input class="in" data-set="owner" type="text"></label>
-          <label><span data-i18n="lbl_phone">Business Phone</span><input class="in" data-set="phone" type="tel" maxlength="14"></label>
-          <label><span data-i18n="lbl_biz_type">Business Type</span>
-            <select class="in" data-set="businessType">
-              <option value="General Store">General Store</option>
-              <option value="Dairy &amp; Sweets">Dairy &amp; Sweets</option>
-              <option value="Medical &amp; Chemist">Medical &amp; Chemist</option>
-              <option value="Hardware &amp; Paint">Hardware &amp; Paint</option>
-              <option value="Wholesale Trader">Wholesale Trader</option>
-              <option value="Other Retail Shop">Other Retail Shop</option>
-            </select>
-          </label>
-          <label class="span-2"><span data-i18n="lbl_address">Address / Location</span><input class="in" data-set="loc" type="text"></label>
-          <label><span data-i18n="lbl_upi">Merchant UPI ID</span><input class="in" data-set="upi" type="text" placeholder="shopname@upi"></label>
-          <label><span data-i18n="lbl_gst">GSTIN (optional)</span><input class="in" data-set="gst" type="text" placeholder="27ABCDE1234F1Z5"></label>
-        </div>
-        <p class="mono mut set-meta" id="settingsSummary"></p>
-      </div>
-
-      <!-- Appearance & Language -->
-      <div class="card card-pad settings-card">
-        <h3 data-i18n="set_app_h">Appearance &amp; Language</h3>
-        <label class="sw">
-          <span data-i18n="lbl_dark">Dark Mode</span>
-          <input type="checkbox" id="tgTheme">
-          <i aria-hidden="true"></i>
-        </label>
-        <div class="field-row-col">
-          <span class="field-lbl" data-i18n="lbl_lang">Interface Language</span>
-          <div class="rs" id="langSeg" role="radiogroup" aria-label="Interface language">
+      <div id="reportsTabsShell">
+        <div class="rep-tab-row">
+          <div class="rs" id="repTabSeg" role="tablist" aria-label="Report views">
             <span class="rs__thumb" aria-hidden="true"></span>
-            <button class="rs__btn" type="button" data-lang="en" aria-pressed="true">English</button>
-            <button class="rs__btn" type="button" data-lang="hinglish" aria-pressed="false">Hinglish</button>
-            <button class="rs__btn" type="button" data-lang="hi" aria-pressed="false">हिंदी</button>
+            <button class="rs__btn" type="button" role="tab" data-rtab="overview" aria-selected="true" data-i18n="rtab_overview">Overview</button>
+            <button class="rs__btn" type="button" role="tab" data-rtab="receipt" aria-selected="false" data-i18n="rtab_receipt">Receipt Preview</button>
+            <button class="rs__btn" type="button" role="tab" data-rtab="table" aria-selected="false" data-i18n="rtab_table">Ledger Table</button>
           </div>
         </div>
-        <label class="sw">
-          <span data-i18n="lbl_voice_fb">Voice Readback &amp; Chime</span>
-          <input type="checkbox" id="tgVoiceFb">
-          <i aria-hidden="true"></i>
-        </label>
-      </div>
 
-      <!-- Voice Engine & Speech Providers -->
-      <div class="card card-pad settings-card span-full">
-        <h3 data-i18n="set_voice_h">Voice Engine &amp; Speech Providers</h3>
-        <div class="voice-cfg-grid">
-          <div class="field-row-col">
-            <span class="field-lbl" data-i18n="lbl_trigger">Mic Trigger Mode</span>
-            <div class="rs" id="triggerSeg" role="radiogroup" aria-label="Trigger mode">
-              <span class="rs__thumb" aria-hidden="true"></span>
-              <button class="rs__btn" type="button" data-trigger="tap" aria-pressed="true" data-i18n="trig_tap">Tap to toggle</button>
-              <button class="rs__btn" type="button" data-trigger="ptt" aria-pressed="false" data-i18n="trig_ptt">Hold PTT</button>
+        <div class="rtab-pane is-active" id="rtab-overview">
+          <div class="card pnl">
+            <div class="ph">
+              <h3 data-i18n="chart_title">Credit vs Collected Trend</h3>
+              <div class="chart-legend mono">
+                <span><i class="lg-sw lg-credit"></i><span data-i18n="lg_credit">Credit</span></span>
+                <span><i class="lg-sw lg-collected"></i><span data-i18n="lg_collected">Collected</span></span>
+              </div>
             </div>
+            <div class="chart-wrap">
+              <canvas id="repChart"></canvas>
+            </div>
+            <div id="chartTip" class="tip mono" role="tooltip"></div>
           </div>
 
-          <div class="field-row-col">
-            <span class="field-lbl" data-i18n="lbl_stt_lang">Default Speech Language</span>
-            <div class="rs" id="defaultLangSeg" role="radiogroup" aria-label="Default speech language">
-              <span class="rs__thumb" aria-hidden="true"></span>
-              <button class="rs__btn" type="button" data-slang="en-IN" aria-pressed="false">en-IN</button>
-              <button class="rs__btn" type="button" data-slang="hi-IN" aria-pressed="true">hi-IN</button>
-              <button class="rs__btn" type="button" data-slang="auto" aria-pressed="false">Auto</button>
+          <div class="grid2 rep-bars-grid">
+            <div class="card pnl">
+              <h3 data-i18n="top_cust_title">Top Credit Customers</h3>
+              <div id="topCustBars" class="bar-list"></div>
             </div>
-          </div>
-
-          <div class="field-row-col span-2">
-            <span class="field-lbl" data-i18n="lbl_stt_mode">Speech Engine Provider</span>
-            <div class="rs" id="sttModeSeg" role="radiogroup" aria-label="Speech engine provider">
-              <span class="rs__thumb" aria-hidden="true"></span>
-              <button class="rs__btn" type="button" data-mode="local" aria-pressed="true" data-i18n="mode_local">Local Web Speech</button>
-              <button class="rs__btn" type="button" data-mode="sarvam" aria-pressed="false" data-i18n="mode_sarvam">Sarvam Saaras v4</button>
-              <button class="rs__btn" type="button" data-mode="gemini" aria-pressed="false" data-i18n="mode_gemini">Gemini AI</button>
+            <div class="card pnl">
+              <h3 data-i18n="top_item_title">Top Stock Movement</h3>
+              <div id="topItemBars" class="bar-list"></div>
             </div>
           </div>
         </div>
 
-        <div class="provider-panel" id="providerPanel">
-          <div class="form-grid2" id="sarvamFields" hidden>
-            <label>
-              <span>Sarvam API Key (BYOK)</span>
-              <input class="in" id="sarvamKeyInput" type="password" autocomplete="off" placeholder="sk-...">
-            </label>
-            <label>
-              <span>Sarvam Model</span>
-              <input class="in" id="sarvamModelInput" type="text" value="saaras:v4">
-            </label>
+        <div class="rtab-pane" id="rtab-receipt">
+          <div class="card pnl">
+            <div class="ph">
+              <div>
+                <h3 data-i18n="ticket_title">Interactive Receipt</h3>
+                <small data-i18n="ticket_sub">Drag the bottom stub downward or tap the button to mark a balance paid.</small>
+              </div>
+              <select id="ticketCustSel" class="in sel-auto" aria-label="Select customer for receipt"></select>
+            </div>
+            <div class="ticket-stage" id="ticketStage"></div>
           </div>
-          <div class="form-grid2" id="geminiFields" hidden>
-            <label>
-              <span>Gemini API Key (BYOK)</span>
-              <input class="in" id="geminiKeyInput" type="password" autocomplete="off" placeholder="AIza...">
-            </label>
-            <label>
-              <span>Gemini Model</span>
-              <input class="in" id="geminiModelInput" type="text" value="gemini-2.0-flash">
-            </label>
+        </div>
+
+        <div class="rtab-pane" id="rtab-table">
+          <div class="card pnl">
+            <div class="ph toolbar-wrap">
+              <h3 data-i18n="ledger_db_title">Ledger Entries</h3>
+              <div class="toolbar-controls">
+                <input id="ledgerSearch" class="in in-compact" type="search" placeholder="Search entries…" aria-label="Search ledger entries">
+                <select id="ledgerTypeSel" class="in sel-auto" aria-label="Filter by type">
+                  <option value="">All Types</option>
+                  <option value="udhaar">Credit</option>
+                  <option value="jama">Payment</option>
+                  <option value="stock">Stock</option>
+                </select>
+                <select id="ledgerCustSel" class="in sel-auto" aria-label="Filter by customer">
+                  <option value="">All Customers</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table id="ledgerTable"></table>
+            </div>
           </div>
-          <div class="provider-actions" id="providerSaveRow" hidden>
-            <label class="check-inline">
-              <input type="checkbox" id="persistKeysChk">
-              <span data-i18n="lbl_persist_keys">Remember keys in browser storage (unchecked = session only)</span>
-            </label>
-            <button class="pill pill-sm cta" id="saveProviderBtn" type="button" data-i18n="btn_save_provider">Save Provider Settings</button>
-          </div>
-          <div class="note-box mono" id="providerStatus"></div>
-          <p class="small-note" id="cloudPrivacyNote"></p>
         </div>
       </div>
+    </div>
+  </section>
 
-      <!-- Owner Voiceprint Lock -->
-      <div class="card card-pad settings-card span-full">
-        <div class="ph">
+  <!-- ═══════════════════════════════════════════════════
+       #MANUAL (4×2 Balanced Grid + 8-page PDF Booklet)
+       ═══════════════════════════════════════════════════ -->
+  <section class="view console-view lp-grid-lines" id="v-manual" aria-label="Owner Manual">
+    <div class="console-inner">
+      <div class="manual-hero card card-pad">
+        <div class="manual-brand">
+          <img src="assets/logo.svg" alt="BolKhata" width="42" height="42">
           <div>
-            <h3 data-i18n="set_lock_h">Owner Voiceprint Lock &amp; Security PIN</h3>
-            <small data-i18n="set_lock_sub">Optional local voice check to help prevent accidental entries by others.</small>
+            <span class="lp-hand" data-i18n="man_kicker">Owner Guide</span>
+            <h2 class="lp-h2" data-i18n="man_title">Simple 7-Step Shop Playbook</h2>
+            <p class="mut" data-i18n="man_sub">Quick, friendly steps you can read in 2 minutes or print as an 8-page booklet.</p>
           </div>
-          <label class="sw sw-compact">
-            <span data-i18n="lbl_enable_lock">Enable Lock</span>
-            <input type="checkbox" id="tgVoiceLock">
+        </div>
+        <div class="manual-actions">
+          <button class="pill pill-sm cta" id="printManualBtn" type="button" data-i18n="man_print">Print / Save Manual PDF</button>
+          <a class="pill pill-sm pill-soft" href="#counter" data-route="counter" data-i18n="man_try">Open Counter →</a>
+        </div>
+      </div>
+
+      <div class="card card-pad manual-progress">
+        <div class="mp-row">
+          <strong data-i18n="man_progress_lbl">Checklist Progress</strong>
+          <span class="mono" id="manualProgressTxt">0 / 0</span>
+        </div>
+        <div class="prog-bar"><i id="manualProgressBar" style="width:0%"></i></div>
+      </div>
+
+      <div id="manualSections" class="manual-sections"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════
+       #SETTINGS
+       ═══════════════════════════════════════════════════ -->
+  <section class="view console-view lp-grid-lines" id="v-settings" aria-label="Settings">
+    <div class="console-inner">
+      <div class="page-head">
+        <div>
+          <span class="lp-hand">Preferences</span>
+          <h2 class="lp-h2" data-i18n="set_title">Settings</h2>
+          <p class="mut" data-i18n="set_sub">Manage your shop details, language, theme, voice engine, and backups.</p>
+        </div>
+        <a class="pill pill-sm pill-soft" href="#onboarding" data-route="onboarding" data-i18n="set_open_wiz">Open Setup Wizard</a>
+      </div>
+
+      <div class="settings-grid">
+        <div class="card card-pad settings-card">
+          <h3 data-i18n="set_shop_h">Shop Profile</h3>
+          <div class="form-grid2">
+            <label><span data-i18n="lbl_shop">Shop Name</span><input class="in" data-set="shop" type="text"></label>
+            <label><span data-i18n="lbl_owner">Owner Name</span><input class="in" data-set="owner" type="text"></label>
+            <label><span data-i18n="lbl_phone">Business Phone</span><input class="in" data-set="phone" type="tel" maxlength="14"></label>
+            <label><span data-i18n="lbl_biz_type">Business Type</span>
+              <select class="in" data-set="businessType">
+                <option value="General Store">General Store</option>
+                <option value="Kirana &amp; General Store">Kirana &amp; General Store</option>
+                <option value="Dairy &amp; Sweets">Dairy &amp; Sweets</option>
+                <option value="Medical &amp; Chemist">Medical &amp; Chemist</option>
+                <option value="Hardware &amp; Paint">Hardware &amp; Paint</option>
+                <option value="Wholesale Trader">Wholesale Trader</option>
+                <option value="Other Retail Shop">Other Retail Shop</option>
+              </select>
+            </label>
+            <label class="span-2"><span data-i18n="lbl_address">Address / Location</span><input class="in" data-set="loc" type="text"></label>
+            <label><span data-i18n="lbl_upi">Merchant UPI ID</span><input class="in" data-set="upi" type="text" placeholder="shopname@upi"></label>
+            <label><span data-i18n="lbl_gst">GSTIN (optional)</span><input class="in" data-set="gst" type="text" placeholder="27ABCDE1234F1Z5"></label>
+          </div>
+          <p class="mono mut set-meta" id="settingsSummary"></p>
+        </div>
+
+        <div class="card card-pad settings-card">
+          <h3 data-i18n="set_app_h">Appearance &amp; Language</h3>
+          <label class="sw">
+            <span data-i18n="lbl_dark">Dark Mode</span>
+            <input type="checkbox" id="tgTheme">
+            <i aria-hidden="true"></i>
+          </label>
+          <div class="field-row-col">
+            <span class="field-lbl" data-i18n="lbl_lang">Interface Language</span>
+            <div class="rs" id="langSeg" role="radiogroup" aria-label="Interface language">
+              <span class="rs__thumb" aria-hidden="true"></span>
+              <button class="rs__btn" type="button" data-lang="en" aria-pressed="true">English</button>
+              <button class="rs__btn" type="button" data-lang="hinglish" aria-pressed="false">Hinglish</button>
+              <button class="rs__btn" type="button" data-lang="hi" aria-pressed="false">हिंदी</button>
+            </div>
+          </div>
+          <label class="sw">
+            <span data-i18n="lbl_voice_fb">Voice Readback &amp; Chime</span>
+            <input type="checkbox" id="tgVoiceFb">
             <i aria-hidden="true"></i>
           </label>
         </div>
 
-        <div class="enroll-box">
-          <div class="enroll-head">
-            <strong data-i18n="enroll_h">1. Enroll Owner Voice (3 short samples, ~2.6s each)</strong>
-            <span class="mono mut" id="vpMetaTxt">Not enrolled yet</span>
-          </div>
-          <p class="mut" data-i18n="enroll_tip">Speak naturally in a normal tone: “Add two hundred rupees credit to my account and update stock.”</p>
-          <div class="enroll-samples" id="enrollSamples"></div>
-          <div class="enroll-btns">
-            <button class="pill pill-sm cta" id="recordSampleBtn" type="button" data-i18n="btn_record_sample">Record Sample</button>
-            <button class="pill pill-sm pill-soft" id="testVerifyBtn" type="button" data-i18n="btn_test_verify">Live Test Verify</button>
-            <span id="clearVpFuseMount"></span>
-          </div>
-          <div class="verify-result" id="verifyResult" hidden></div>
-        </div>
-
-        <div class="form-grid2 lock-controls">
-          <div class="field-row-col">
-            <span class="field-lbl" data-i18n="lbl_strictness">Verification Strictness</span>
-            <div class="rs" id="strictSeg" role="radiogroup" aria-label="Voice lock strictness">
-              <span class="rs__thumb" aria-hidden="true"></span>
-              <button class="rs__btn" type="button" data-strict="low" aria-pressed="false">Low 72%</button>
-              <button class="rs__btn" type="button" data-strict="medium" aria-pressed="true">Med 80%</button>
-              <button class="rs__btn" type="button" data-strict="strict" aria-pressed="false">Strict 87%</button>
+        <div class="card card-pad settings-card span-full">
+          <h3 data-i18n="set_voice_h">Voice Engine &amp; Speech Providers</h3>
+          <div class="voice-cfg-grid">
+            <div class="field-row-col">
+              <span class="field-lbl" data-i18n="lbl_trigger">Mic Trigger Mode</span>
+              <div class="rs" id="triggerSeg" role="radiogroup" aria-label="Trigger mode">
+                <span class="rs__thumb" aria-hidden="true"></span>
+                <button class="rs__btn" type="button" data-trigger="tap" aria-pressed="true" data-i18n="trig_tap">Tap to toggle</button>
+                <button class="rs__btn" type="button" data-trigger="ptt" aria-pressed="false" data-i18n="trig_ptt">Hold PTT</button>
+              </div>
+            </div>
+            <div class="field-row-col">
+              <span class="field-lbl" data-i18n="lbl_stt_lang">Default Speech Language</span>
+              <div class="rs" id="defaultLangSeg" role="radiogroup" aria-label="Default speech language">
+                <span class="rs__thumb" aria-hidden="true"></span>
+                <button class="rs__btn" type="button" data-slang="en-IN" aria-pressed="false">en-IN</button>
+                <button class="rs__btn" type="button" data-slang="hi-IN" aria-pressed="true">hi-IN</button>
+                <button class="rs__btn" type="button" data-slang="auto" aria-pressed="false">Auto</button>
+              </div>
+            </div>
+            <div class="field-row-col span-2">
+              <span class="field-lbl" data-i18n="lbl_stt_mode">Speech Engine Provider</span>
+              <div class="rs" id="sttModeSeg" role="radiogroup" aria-label="Speech engine provider">
+                <span class="rs__thumb" aria-hidden="true"></span>
+                <button class="rs__btn" type="button" data-mode="local" aria-pressed="true" data-i18n="mode_local">Local Web Speech</button>
+                <button class="rs__btn" type="button" data-mode="sarvam" aria-pressed="false" data-i18n="mode_sarvam">Sarvam Saaras v4</button>
+                <button class="rs__btn" type="button" data-mode="gemini" aria-pressed="false" data-i18n="mode_gemini">Gemini AI</button>
+              </div>
             </div>
           </div>
 
-          <div class="field-row-col">
-            <span class="field-lbl" data-i18n="lbl_pin_setup">2. Confirmation PIN Override (4–6 digits)</span>
-            <div class="pin-row">
-              <input class="in in-compact" id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="4–6 digit PIN">
-              <button class="pill pill-sm cta" id="savePinBtn" type="button" data-i18n="btn_save_pin">Save PIN</button>
-              <button class="pill pill-sm pill-soft" id="clearPinBtn" type="button" data-i18n="btn_clear_pin">Clear</button>
+          <div class="provider-panel" id="providerPanel">
+            <div class="form-grid2" id="sarvamFields" hidden>
+              <label><span>Sarvam API Key (BYOK)</span><input class="in" id="sarvamKeyInput" type="password" autocomplete="off" placeholder="sk-..."></label>
+              <label><span>Sarvam Model</span><input class="in" id="sarvamModelInput" type="text" value="saaras:v4"></label>
             </div>
-            <small class="mono" id="pinStatusTxt">No PIN set</small>
+            <div class="form-grid2" id="geminiFields" hidden>
+              <label><span>Gemini API Key (BYOK)</span><input class="in" id="geminiKeyInput" type="password" autocomplete="off" placeholder="AIza..."></label>
+              <label><span>Gemini Model</span><input class="in" id="geminiModelInput" type="text" value="gemini-2.0-flash"></label>
+            </div>
+            <div class="provider-actions" id="providerSaveRow" hidden>
+              <label class="check-inline"><input type="checkbox" id="persistKeysChk"><span data-i18n="lbl_persist_keys">Remember keys in browser storage (unchecked = session only)</span></label>
+              <button class="pill pill-sm cta" id="saveProviderBtn" type="button" data-i18n="btn_save_provider">Save Provider Settings</button>
+            </div>
+            <div class="note-box mono" id="providerStatus"></div>
+            <p class="small-note" id="cloudPrivacyNote"></p>
           </div>
         </div>
 
-        <div class="honest-alert" id="securityNote"></div>
-      </div>
+        <div class="card card-pad settings-card span-full">
+          <div class="ph">
+            <div>
+              <h3 data-i18n="set_lock_h">Owner Voiceprint Lock &amp; Security PIN</h3>
+              <small data-i18n="set_lock_sub">Optional local voice check to help prevent accidental entries by others.</small>
+            </div>
+            <label class="sw sw-compact"><span data-i18n="lbl_enable_lock">Enable Lock</span><input type="checkbox" id="tgVoiceLock"><i aria-hidden="true"></i></label>
+          </div>
 
-      <!-- Data Management -->
-      <div class="card card-pad settings-card span-full">
-        <h3 data-i18n="set_data_h">Data Management &amp; Backups</h3>
-        <div class="data-btns">
-          <button class="pill pill-sm cta" id="loadSampleBtn" type="button" data-load-sample data-i18n="btn_load_sample">Load Sample Shop</button>
-          <button class="pill pill-sm pill-soft" id="exportJsonBtn" type="button" data-i18n="btn_export_json">Export JSON Backup</button>
-          <label class="pill pill-sm pill-soft file-pill">
-            <span data-i18n="btn_import_json">Import JSON Backup</span>
-            <input type="file" id="importJsonInput" accept="application/json,.json" hidden>
-          </label>
-          <button class="pill pill-sm pill-soft" id="exportAllCsvBtn" type="button" data-i18n="btn_export_all_csv">Export CSV (All Time)</button>
-          <span id="resetDemoFuseMount"></span>
+          <div class="enroll-box">
+            <div class="enroll-head">
+              <strong data-i18n="enroll_h">1. Enroll Owner Voice (3 short samples, ~2.6s each)</strong>
+              <span class="mono mut" id="vpMetaTxt">Not enrolled yet</span>
+            </div>
+            <p class="mut" data-i18n="enroll_tip">Speak naturally in a normal tone: “Add two hundred rupees credit to my account and update stock.”</p>
+            <div class="enroll-samples" id="enrollSamples"></div>
+            <div class="enroll-btns">
+              <button class="pill pill-sm cta" id="recordSampleBtn" type="button" data-i18n="btn_record_sample">Record Sample</button>
+              <button class="pill pill-sm pill-soft" id="testVerifyBtn" type="button" data-i18n="btn_test_verify">Live Test Verify</button>
+              <span id="clearVpFuseMount"></span>
+            </div>
+            <div class="verify-result" id="verifyResult" hidden></div>
+          </div>
+
+          <div class="form-grid2 lock-controls">
+            <div class="field-row-col">
+              <span class="field-lbl" data-i18n="lbl_strictness">Verification Strictness</span>
+              <div class="rs" id="strictSeg" role="radiogroup" aria-label="Voice lock strictness">
+                <span class="rs__thumb" aria-hidden="true"></span>
+                <button class="rs__btn" type="button" data-strict="low" aria-pressed="false">Low 72%</button>
+                <button class="rs__btn" type="button" data-strict="medium" aria-pressed="true">Med 80%</button>
+                <button class="rs__btn" type="button" data-strict="strict" aria-pressed="false">Strict 87%</button>
+              </div>
+            </div>
+            <div class="field-row-col">
+              <span class="field-lbl" data-i18n="lbl_pin_setup">2. Confirmation PIN Override (4–6 digits)</span>
+              <div class="pin-row">
+                <input class="in in-compact" id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="4–6 digit PIN">
+                <button class="pill pill-sm cta" id="savePinBtn" type="button" data-i18n="btn_save_pin">Save PIN</button>
+                <button class="pill pill-sm pill-soft" id="clearPinBtn" type="button" data-i18n="btn_clear_pin">Clear</button>
+              </div>
+              <small class="mono" id="pinStatusTxt">No PIN set</small>
+            </div>
+          </div>
+          <div class="honest-alert" id="securityNote"></div>
         </div>
-        <div class="export-status mono" id="dataStatus" aria-live="polite"></div>
+
+        <div class="card card-pad settings-card span-full">
+          <h3 data-i18n="set_data_h">Data Management &amp; Backups</h3>
+          <div class="data-btns">
+            <button class="pill pill-sm cta" id="loadSampleBtn" type="button" data-load-sample data-i18n="btn_load_sample">Load Sample Shop</button>
+            <button class="pill pill-sm pill-soft" id="exportJsonBtn" type="button" data-i18n="btn_export_json">Export JSON Backup</button>
+            <label class="pill pill-sm pill-soft file-pill"><span data-i18n="btn_import_json">Import JSON Backup</span><input type="file" id="importJsonInput" accept="application/json,.json" hidden></label>
+            <button class="pill pill-sm pill-soft" id="exportAllCsvBtn" type="button" data-i18n="btn_export_all_csv">Export CSV (All Time)</button>
+            <span id="resetDemoFuseMount"></span>
+          </div>
+          <div class="export-status mono" id="dataStatus" aria-live="polite"></div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ═══════════ ONBOARDING ═══════════ -->
-  <section class="view" id="v-onboarding" aria-label="Shop Setup">
-    <div class="onboard-shell">
-      <div class="card card-pad spotlight-card onboard-card">
-        <div class="onboard-head">
-          <img src="assets/logo.svg" alt="BolKhata logo" width="44" height="44">
-          <div>
-            <span class="sec-kicker" data-i18n="ob_kicker">SHOP SETUP</span>
-            <h2 data-i18n="ob_title">Configure Your Shop Account</h2>
+  <!-- ═══════════════════════════════════════════════════
+       #ONBOARDING
+       ═══════════════════════════════════════════════════ -->
+  <section class="view console-view lp-grid-lines" id="v-onboarding" aria-label="Shop Setup">
+    <div class="console-inner">
+      <div class="onboard-shell">
+        <div class="card card-pad onboard-card">
+          <div class="onboard-head">
+            <img src="assets/logo.svg" alt="BolKhata logo" width="44" height="44">
+            <div>
+              <span class="lp-hand" data-i18n="ob_kicker">Shop setup</span>
+              <h2 class="lp-h2" data-i18n="ob_title">Configure Your Shop Account</h2>
+            </div>
           </div>
+          <p class="ob-note" data-i18n="ob_note">Add your store details so receipts, UPI QR codes, and PDF statements carry your branding. Everything stays privately on this device.</p>
+
+          <form id="onboardForm" class="form-grid2" novalidate>
+            <label><span data-i18n="lbl_shop">Shop Name *</span><input class="in" name="shop" required placeholder="My General Store"></label>
+            <label><span data-i18n="lbl_owner">Owner Name *</span><input class="in" name="owner" required placeholder="Your Name"></label>
+            <label><span data-i18n="lbl_phone">Business Phone (10 digits)</span><input class="in" name="phone" type="tel" maxlength="14" placeholder="9876543210"></label>
+            <label><span data-i18n="lbl_biz_type">Business Type</span>
+              <select class="in" name="businessType">
+                <option value="General Store">General Store</option>
+                <option value="Kirana &amp; General Store">Kirana &amp; General Store</option>
+                <option value="Dairy &amp; Sweets">Dairy &amp; Sweets</option>
+                <option value="Medical &amp; Chemist">Medical &amp; Chemist</option>
+                <option value="Hardware &amp; Paint">Hardware &amp; Paint</option>
+                <option value="Wholesale Trader">Wholesale Trader</option>
+                <option value="Other Retail Shop">Other Retail Shop</option>
+              </select>
+            </label>
+            <label class="span-2"><span data-i18n="lbl_address">Address / Location</span><input class="in" name="loc" placeholder="Shop 4, Main Market"></label>
+            <label><span data-i18n="lbl_upi">Merchant UPI ID (for QR codes)</span><input class="in" name="upi" placeholder="yourshop@upi"></label>
+            <label><span data-i18n="lbl_gst">GSTIN (optional)</span><input class="in" name="gst" placeholder="27ABCDE1234F1Z5"></label>
+            <label class="span-2"><span data-i18n="lbl_pin_opt">Security PIN (optional, 4–6 digits for Voice Lock override)</span><input class="in" name="pin" type="password" inputmode="numeric" maxlength="6" placeholder="Leave blank to skip"></label>
+            <div class="onboard-actions span-2">
+              <button class="pill cta" type="submit" data-i18n="ob_save">Save Shop &amp; Open Counter →</button>
+              <a class="pill pill-soft" href="#home" data-route="home" data-i18n="ob_skip">Back to Home</a>
+            </div>
+          </form>
         </div>
-        <p class="mut ob-note" data-i18n="ob_note">Add your store details so receipts, UPI QR codes, and PDF statements carry your branding. Everything stays privately on this device.</p>
-
-        <form id="onboardForm" class="form-grid2" novalidate>
-          <label><span data-i18n="lbl_shop">Shop Name *</span><input class="in" name="shop" required placeholder="My General Store"></label>
-          <label><span data-i18n="lbl_owner">Owner Name *</span><input class="in" name="owner" required placeholder="Your Name"></label>
-          <label><span data-i18n="lbl_phone">Business Phone (10 digits)</span><input class="in" name="phone" type="tel" maxlength="14" placeholder="9876543210"></label>
-          <label><span data-i18n="lbl_biz_type">Business Type</span>
-            <select class="in" name="businessType">
-              <option value="General Store">General Store</option>
-              <option value="Dairy &amp; Sweets">Dairy &amp; Sweets</option>
-              <option value="Medical &amp; Chemist">Medical &amp; Chemist</option>
-              <option value="Hardware &amp; Paint">Hardware &amp; Paint</option>
-              <option value="Wholesale Trader">Wholesale Trader</option>
-              <option value="Other Retail Shop">Other Retail Shop</option>
-            </select>
-          </label>
-          <label class="span-2"><span data-i18n="lbl_address">Address / Location</span><input class="in" name="loc" placeholder="Shop 4, Main Market"></label>
-          <label><span data-i18n="lbl_upi">Merchant UPI ID (for QR codes)</span><input class="in" name="upi" placeholder="yourshop@upi"></label>
-          <label><span data-i18n="lbl_gst">GSTIN (optional)</span><input class="in" name="gst" placeholder="27ABCDE1234F1Z5"></label>
-          <label class="span-2"><span data-i18n="lbl_pin_opt">Security PIN (optional, 4–6 digits for Voice Lock override)</span><input class="in" name="pin" type="password" inputmode="numeric" maxlength="6" placeholder="Leave blank to skip"></label>
-
-          <div class="onboard-actions span-2">
-            <button class="pill cta spec-btn" type="submit" data-i18n="ob_save">Save Shop &amp; Open Counter →</button>
-            <a class="pill pill-soft" href="#home" data-route="home" data-i18n="ob_skip">Back to Home</a>
-          </div>
-        </form>
       </div>
     </div>
   </section>
 
 </main>
 
-<footer id="footer">
-  <div class="ft-left">
-    <div class="ft-brand">
-      <img src="assets/logo.svg" alt="BolKhata logo" width="34" height="34">
-      <b class="wm">BolKhata</b>
-    </div>
-    <p class="ft-tag" data-i18n="footer_tag">Voice-first ledger, receipts, and WhatsApp reminders for busy neighborhood shops.</p>
-    <div class="fl">
-      <a class="lnk" href="#home" data-route="home" data-i18n="nav_home">Home</a>
-      <a class="lnk" href="#counter" data-route="counter" data-i18n="nav_counter">Counter</a>
-      <a class="lnk" href="#reports" data-route="reports" data-i18n="nav_reports">Reports</a>
-      <a class="lnk" href="#manual" data-route="manual" data-i18n="nav_manual">Manual</a>
-      <a class="lnk" href="#settings" data-route="settings" data-i18n="nav_settings">Settings</a>
+<!-- Exact rounded white Loopsii-style bottom footer bar -->
+<footer class="lp-footer" id="footer">
+  <div class="lp-footer__bar">
+    <a class="lp-brand" href="#home" data-route="home">
+      <img src="assets/logo.svg" alt="BolKhata" class="lp-brand__logo" width="24" height="24">
+      <span class="lp-brand__word">BOLKHATA</span>
+    </a>
+    <p class="lp-footer__credit mono">Shashwat Tripathi · TCET Mumbai · Scaler × Wispr Flow Hackathon 2026</p>
+    <div class="lp-footer__links">
+      <a href="https://github.com/ShashwatTripathi08" target="_blank" rel="noopener">GitHub</a>
+      <a href="#manual" data-route="manual" data-i18n="nav_manual">Manual</a>
+      <a href="#settings" data-route="settings" data-i18n="nav_settings">Settings</a>
     </div>
   </div>
-  <div class="sig mono">
-    <strong>Shashwat Tripathi</strong><br>
-    B.Tech CSE (AI &amp; ML) · TCET, Mumbai<br>
-    GitHub: <a href="https://github.com/ShashwatTripathi08" target="_blank" rel="noopener">github.com/ShashwatTripathi08</a><br>
-    Scaler × Wispr Flow Hackathon 2026
-  </div>
-  <p class="bot">© 2026 BolKhata · Built with care for everyday shopkeepers.</p>
 </footer>
 
 <!-- Sticky Voice Dock (ONLY visible on #counter) -->
@@ -883,14 +1266,14 @@
   <div class="tour-card card" id="tourCard">
     <div class="tour-card__top">
       <span class="mono tour-step-badge" id="tourStepBadge">1 / 5</span>
-      <button type="button" class="pill pill-sm pill-soft icon-btn" id="tourCloseBtn" aria-label="Close tutorial">✕</button>
+      <button type="button" class="lp-icon-btn" id="tourCloseBtn" aria-label="Close tutorial">✕</button>
     </div>
     <h3 id="tourTitle">Your Store Name</h3>
     <p class="mut" id="tourDesc"></p>
     <div class="tour-card__acts">
-      <button type="button" class="pill pill-sm pill-soft" id="tourSkipBtn" data-i18n="tour_skip">Skip</button>
+      <button type="button" class="lp-pill-lite" id="tourSkipBtn" data-i18n="tour_skip">Skip</button>
       <div class="tour-card__nav">
-        <button type="button" class="pill pill-sm pill-soft" id="tourPrevBtn" data-i18n="tour_back">Back</button>
+        <button type="button" class="lp-pill-lite" id="tourPrevBtn" data-i18n="tour_back">Back</button>
         <button type="button" class="pill pill-sm cta" id="tourNextBtn" data-i18n="tour_next">Next →</button>
       </div>
     </div>
@@ -907,6 +1290,7 @@
 <script src="parser.js"></script>
 <script src="voice.js"></script>
 <script src="reports.js"></script>
+<script src="loopsii-motion.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
