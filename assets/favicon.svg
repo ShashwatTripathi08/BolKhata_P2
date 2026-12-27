@@ -1,15 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="BolKhata">
   <title>BolKhata</title>
-  <!-- Simplified high-contrast container for 16px/32px browser tab clarity -->
-  <rect x="3" y="3" width="58" height="58" rx="15" fill="#034F46" stroke="#1A1A1A" stroke-width="3.5"/>
-  <!-- Folded ledger page -->
-  <path d="M16 12 H38 L49 23 V48 A4 4 0 0 1 45 52 H16 A4 4 0 0 1 12 48 V16 A4 4 0 0 1 16 12 Z"
-        fill="#FFFDF7" stroke="#1A1A1A" stroke-width="3" stroke-linejoin="round"/>
-  <!-- Corner fold -->
-  <path d="M38 12 V20 A3 3 0 0 0 41 23 H49 Z"
-        fill="#EAD4FF" stroke="#1A1A1A" stroke-width="3" stroke-linejoin="round"/>
-  <!-- 3 bold voice soundwave bars -->
-  <rect x="19" y="31" width="5.5" height="12" rx="2.75" fill="#034F46"/>
-  <rect x="28" y="23" width="6" height="24" rx="3" fill="#1A1A1A"/>
-  <rect x="37.5" y="29" width="5.5" height="14" rx="2.75" fill="#034F46"/>
+  <rect width="64" height="64" rx="16" fill="#c4f041"/>
+  <rect x="12" y="23" width="10" height="18" rx="5" fill="#111111"/>
+  <rect x="27" y="14" width="10" height="36" rx="5" fill="#111111"/>
+  <rect x="42" y="19" width="10" height="26" rx="5" fill="#111111"/>
 </svg>

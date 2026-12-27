@@ -1,4 +1,4 @@
-/* BolKhata P2 — Clean Empty Slate, Realistic Demo Dataset & Trilingual Owner Guide */
+/* BolKhata P2 — V5 Empty Slate, Sample Dataset, Suppliers, CSV Import/Templates & Trilingual Owner Guide */
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -24,14 +24,38 @@
     return ts > now ? now - 300000 : ts;
   }
 
+  function defaultStaff() {
+    return [
+      { id: 'owner', name: 'Owner', role: 'owner', pinHash: '', pinSalt: '', maxCreditLimit: 0 }
+    ];
+  }
+
+  function defaultMeta() {
+    return {
+      focusGoals: [],
+      dismissedTips: [],
+      lastBackupAt: null,
+      highContrast: false,
+      biometricEnabled: false,
+      biometricCredId: '',
+      cookiePrefs: { necessary: true, fonts: true, voice: true }
+    };
+  }
+
   /**
-   * Returns a completely clean, empty shop state for first-time users.
+   * Returns a completely clean, empty shop state for first-time users (V5 schema).
    */
   function emptySeed() {
     return {
       c: [],
       i: [],
       l: [],
+      suppliers: [],
+      trash: [],
+      voiceLog: [],
+      staff: defaultStaff(),
+      activeStaffId: 'owner',
+      meta: defaultMeta(),
       lang: 'en',
       set: {
         shop: 'My Store',
@@ -55,7 +79,7 @@
   }
 
   /**
-   * Returns a realistic rolling 12-month sample shop dataset (opt-in demo).
+   * Returns a realistic rolling 12-month sample shop dataset (opt-in demo, V5 schema).
    */
   function seed(referenceTime) {
     const now = typeof referenceTime === 'number' && !isNaN(referenceTime) ? referenceTime : Date.now();
@@ -69,16 +93,16 @@
     };
 
     const customersRaw = [
-      { id: 'c0', name: 'Ramesh Sharma',    phone: '9800001011', tag: 'Near Sai Mandir',   bal: 840,  ln: 'Atta 5kg',              dAgo: 2, createdAgo: 345 },
-      { id: 'c1', name: 'Ramesh Yadav',     phone: '9800001022', tag: 'Auto Stand',        bal: 320,  ln: 'Chai Patti & Doodh',    dAgo: 1, createdAgo: 332 },
-      { id: 'c2', name: 'Sunita Devi',      phone: '9800001033', tag: 'B-Wing 302',        bal: 1250, ln: 'Monthly Rashan',        dAgo: 3, createdAgo: 358 },
-      { id: 'c3', name: 'Suresh Patil',     phone: '9800001044', tag: 'Chai Tapri',        bal: 460,  ln: 'Cheeni 3kg',            dAgo: 0, createdAgo: 350 },
-      { id: 'c4', name: 'Imran Shaikh',     phone: '9800001055', tag: 'Tailor Shop',       bal: 190,  ln: 'Biscuit & Oil',         dAgo: 4, createdAgo: 298 },
-      { id: 'c5', name: 'Priya Nair',       phone: '9800001066', tag: 'Green Park',        bal: -250, ln: 'Advance UPI Deposit',   dAgo: 1, createdAgo: 280 },
-      { id: 'c6', name: 'Vikram Joshi',     phone: '9800001077', tag: 'Medical Lane',      bal: 680,  ln: 'Rice 10kg & Dal',       dAgo: 5, createdAgo: 315 },
-      { id: 'c7', name: 'Kavita Deshmukh',  phone: '9800001088', tag: 'C-Wing 104',        bal: 0,    ln: 'Settled ₹540 via UPI',  dAgo: 6, createdAgo: 265 },
-      { id: 'c8', name: 'Deepak Verma',     phone: '9800001099', tag: 'Station Road',      bal: 950,  ln: 'Tel 2L & Masala Pack',  dAgo: 2, createdAgo: 220 },
-      { id: 'c9', name: 'Meenakshi Iyer',   phone: '9800001100', tag: 'Temple Cross',      bal: 150,  ln: 'Doodh & Bread',         dAgo: 0, createdAgo: 195 }
+      { id: 'c0', name: 'Ramesh Sharma',    phone: '9800001011', tag: 'Near Sai Mandir',   bal: 840,  ln: 'Atta 5kg',              dAgo: 2, createdAgo: 345, rule: 'weekly',   nextAgo: 1 },
+      { id: 'c1', name: 'Ramesh Yadav',     phone: '9800001022', tag: 'Auto Stand',        bal: 320,  ln: 'Chai Patti & Doodh',    dAgo: 1, createdAgo: 332, rule: 'none',     nextAgo: null },
+      { id: 'c2', name: 'Sunita Devi',      phone: '9800001033', tag: 'B-Wing 302',        bal: 1250, ln: 'Monthly Rashan',        dAgo: 3, createdAgo: 358, rule: 'biweekly', nextAgo: 0 },
+      { id: 'c3', name: 'Suresh Patil',     phone: '9800001044', tag: 'Chai Tapri',        bal: 460,  ln: 'Cheeni 3kg',            dAgo: 0, createdAgo: 350, rule: 'weekly',   nextAgo: -4 },
+      { id: 'c4', name: 'Imran Shaikh',     phone: '9800001055', tag: 'Tailor Shop',       bal: 190,  ln: 'Biscuit & Oil',         dAgo: 4, createdAgo: 298, rule: 'none',     nextAgo: null },
+      { id: 'c5', name: 'Priya Nair',       phone: '9800001066', tag: 'Green Park',        bal: -250, ln: 'Advance UPI Deposit',   dAgo: 1, createdAgo: 280, rule: 'none',     nextAgo: null },
+      { id: 'c6', name: 'Vikram Joshi',     phone: '9800001077', tag: 'Medical Lane',      bal: 680,  ln: 'Rice 10kg & Dal',       dAgo: 5, createdAgo: 315, rule: 'monthly',  nextAgo: -12 },
+      { id: 'c7', name: 'Kavita Deshmukh',  phone: '9800001088', tag: 'C-Wing 104',        bal: 0,    ln: 'Settled ₹540 via UPI',  dAgo: 6, createdAgo: 265, rule: 'none',     nextAgo: null },
+      { id: 'c8', name: 'Deepak Verma',     phone: '9800001099', tag: 'Station Road',      bal: 950,  ln: 'Tel 2L & Masala Pack',  dAgo: 2, createdAgo: 220, rule: 'none',     nextAgo: null },
+      { id: 'c9', name: 'Meenakshi Iyer',   phone: '9800001100', tag: 'Temple Cross',      bal: 150,  ln: 'Doodh & Bread',         dAgo: 0, createdAgo: 195, rule: 'none',     nextAgo: null }
     ];
 
     const customers = customersRaw.map(function (row) {
@@ -90,9 +114,18 @@
         bal: row.bal,
         ln: row.ln,
         lt: ago(row.dAgo, 10 + (row.dAgo % 8), 15),
-        createdAt: ago(row.createdAgo, 9, 30)
+        createdAt: ago(row.createdAgo, 9, 30),
+        reminderRule: row.rule,
+        nextReminderAt: row.nextAgo != null ? (now - row.nextAgo * DAY) : null,
+        lastReminderAt: row.rule !== 'none' ? ago(row.dAgo + 7, 17, 0) : null
       };
     });
+
+    const suppliers = [
+      { id: 's0', name: 'Mahalaxmi Wholesale Traders', phone: '9800002011', tag: 'Grains & Pulses',    bal: 4800, ln: 'Rice & Dal crate',    lt: ago(2, 14, 20), createdAt: ago(320, 9, 0) },
+      { id: 's1', name: 'Shree Dairy Distributors',    phone: '9800002022', tag: 'Morning Milk & Ghee', bal: 1650, ln: 'Daily milk crates',   lt: ago(0, 7, 45),  createdAt: ago(340, 8, 0) },
+      { id: 's2', name: 'Apex FMCG Agency',            phone: '9800002033', tag: 'Tea, Oil & Biscuits', bal: 3200, ln: 'Oil tins & biscuits', lt: ago(4, 16, 10), createdAt: ago(290, 10, 0) }
+    ];
 
     const itemsRaw = [
       { id: 'i0', name: 'Doodh (Milk)',          unit: 'packet', stock: 24,   low: 8,  maxStock: 60,  price: 34,  al: ['doodh', 'milk', 'dudh', 'amul'] },
@@ -144,26 +177,64 @@
     let seq = 1;
     const nextId = () => 'l' + (seq++);
 
+    // Recent anchored entries tied to each customer's latest activity
+    // Give Sunita Devi (idx === 2) a rich itemized GST bill!
     customers.forEach(function (cust, idx) {
-      const amtMap = [180, 120, 640, 150, 90, 250, 310, 540, 420, 150];
+      const amtMap = [180, 120, 672, 150, 90, 250, 310, 540, 420, 150];
       const isJama = idx === 5 || idx === 7;
-      ledger.push({
-        id: nextId(),
-        t: cust.lt,
-        c: cust.name,
-        cid: cust.id,
-        type: isJama ? 'jama' : 'udhaar',
-        item: null,
-        itemName: null,
-        q: null,
-        unit: null,
-        note: cust.ln,
-        amt: amtMap[idx],
-        src: idx % 3 === 2 ? 'manual' : 'voice',
-        verified: true
-      });
+      if (idx === 2) {
+        const lines = [
+          { itemId: 'i2', name: 'Basmati Chawal (Rice)', qty: 4, unit: 'kg',     rate: 92,  total: 368 },
+          { itemId: 'i3', name: 'Chakki Atta (Flour)',   qty: 3, unit: 'kg',     rate: 42,  total: 126 },
+          { itemId: 'i4', name: 'Sunflower Tel (Oil)',   qty: 1, unit: 'litre',  rate: 146, total: 146 }
+        ];
+        ledger.push({
+          id: nextId(),
+          t: cust.lt,
+          c: cust.name,
+          cid: cust.id,
+          type: 'udhaar',
+          item: null,
+          itemName: null,
+          q: null,
+          unit: null,
+          note: 'Monthly Rashan (Itemized Bill)',
+          lines: lines,
+          subtotal: 640,
+          gstRate: 5,
+          gstAmt: 32,
+          amt: 672,
+          payMethod: null,
+          actorName: 'Owner',
+          src: 'manual',
+          verified: true
+        });
+      } else {
+        ledger.push({
+          id: nextId(),
+          t: cust.lt,
+          c: cust.name,
+          cid: cust.id,
+          type: isJama ? 'jama' : 'udhaar',
+          item: null,
+          itemName: null,
+          q: null,
+          unit: null,
+          note: cust.ln,
+          lines: [],
+          subtotal: 0,
+          gstRate: 0,
+          gstAmt: 0,
+          amt: amtMap[idx],
+          payMethod: isJama ? 'upi' : null,
+          actorName: 'Owner',
+          src: idx % 3 === 2 ? 'manual' : 'voice',
+          verified: true
+        });
+      }
     });
 
+    // Today's live counter collections split cleanly into UPI + Cash
     ledger.push(
       {
         id: nextId(),
@@ -176,8 +247,35 @@
         q: null,
         unit: null,
         note: 'Morning UPI (PhonePe)',
+        lines: [],
+        subtotal: 0,
+        gstRate: 0,
+        gstAmt: 0,
         amt: 200,
+        payMethod: 'upi',
+        actorName: 'Owner',
         src: 'voice',
+        verified: true
+      },
+      {
+        id: nextId(),
+        t: ago(0, 9, 10),
+        c: 'Vikram Joshi',
+        cid: 'c6',
+        type: 'jama',
+        item: null,
+        itemName: null,
+        q: null,
+        unit: null,
+        note: 'Cash received at counter',
+        lines: [],
+        subtotal: 0,
+        gstRate: 0,
+        gstAmt: 0,
+        amt: 150,
+        payMethod: 'cash',
+        actorName: 'Owner',
+        src: 'manual',
         verified: true
       },
       {
@@ -191,7 +289,13 @@
         q: 2,
         unit: 'packet',
         note: 'Doodh 2 packet + Bread',
+        lines: [],
+        subtotal: 0,
+        gstRate: 0,
+        gstAmt: 0,
         amt: 150,
+        payMethod: null,
+        actorName: 'Owner',
         src: 'voice',
         verified: true
       },
@@ -207,7 +311,13 @@
         dir: 1,
         unit: 'packet',
         note: 'Doodh (Milk) +20 packet (morning crate)',
+        lines: [],
+        subtotal: 0,
+        gstRate: 0,
+        gstAmt: 0,
         amt: 0,
+        payMethod: null,
+        actorName: 'Owner',
         src: 'manual',
         verified: true
       }
@@ -248,13 +358,20 @@
             q: linkedItem ? (1 + Math.floor(rng() * 3)) : null,
             unit: linkedItem ? linkedItem.unit : null,
             note: notesByType.udhaar[Math.floor(rng() * notesByType.udhaar.length)],
+            lines: [],
+            subtotal: 0,
+            gstRate: 0,
+            gstAmt: 0,
             amt: amt,
+            payMethod: null,
+            actorName: 'Owner',
             src: srcPick,
             verified: srcPick !== 'demo'
           });
         } else if (roll < 0.80) {
           const baseAmt = 50 + rng() * 820;
           const amt = Math.max(20, Math.round(baseAmt / 10) * 10);
+          const notePick = notesByType.jama[Math.floor(rng() * notesByType.jama.length)];
           ledger.push({
             id: nextId(),
             t: ts,
@@ -265,8 +382,14 @@
             itemName: null,
             q: null,
             unit: null,
-            note: notesByType.jama[Math.floor(rng() * notesByType.jama.length)],
+            note: notePick,
+            lines: [],
+            subtotal: 0,
+            gstRate: 0,
+            gstAmt: 0,
             amt: amt,
+            payMethod: /upi|gpay|phonepe/i.test(notePick) ? 'upi' : 'cash',
+            actorName: 'Owner',
             src: srcPick,
             verified: true
           });
@@ -291,7 +414,13 @@
             dir: dir,
             unit: it.unit,
             note: it.name + ' ' + (dir > 0 ? '+' : '−') + qty + ' ' + it.unit,
+            lines: [],
+            subtotal: 0,
+            gstRate: 0,
+            gstAmt: 0,
             amt: 0,
+            payMethod: null,
+            actorName: 'Owner',
             src: srcPick,
             verified: true
           });
@@ -305,6 +434,12 @@
       c: customers,
       i: items,
       l: ledger,
+      suppliers: suppliers,
+      trash: [],
+      voiceLog: [],
+      staff: defaultStaff(),
+      activeStaffId: 'owner',
+      meta: defaultMeta(),
       lang: 'en',
       set: {
         shop: 'Shree Ganesh Kirana & General Store',
@@ -325,6 +460,200 @@
         onboardingDone: false
       }
     };
+  }
+
+  /* =========================================================================
+   * CSV Templates & RFC-4180 Quote-Safe Import Parser
+   * ========================================================================= */
+
+  const CSV_TEMPLATES = {
+    customers:
+      'Name,Phone,Landmark,Opening Balance,Reminder Rule\r\n' +
+      'Alex Morgan,9800001111,Main Market,250,weekly\r\n' +
+      'Jordan Lee,9800002222,East Lane,0,none\r\n',
+    suppliers:
+      'Name,Phone,Category,Amount To Pay\r\n' +
+      'City Grain Traders,9800003333,Grains & Pulses,4500\r\n' +
+      'Fresh Dairy Co,9800004444,Milk & Dairy,1200\r\n',
+    items:
+      'Name,Unit,Stock,Low Alert,Max Stock,Unit Price,Aliases\r\n' +
+      'Milk,packet,24,6,60,34,milk|dairy\r\n' +
+      'Sugar,kg,18.5,5,50,46,sugar\r\n'
+  };
+
+  function parseCsvRows(rawText) {
+    let text = String(rawText || '');
+    if (text.charCodeAt(0) === 0xfeff) text = text.slice(1); // Strip UTF-8 BOM
+
+    const rows = [];
+    let row = [];
+    let cell = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') {
+            cell += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          cell += ch;
+        }
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        row.push(cell);
+        cell = '';
+      } else if (ch === '\r') {
+        if (text[i + 1] === '\n') i++;
+        row.push(cell);
+        if (row.some(function (v) { return v.trim() !== ''; })) rows.push(row);
+        row = [];
+        cell = '';
+      } else if (ch === '\n') {
+        row.push(cell);
+        if (row.some(function (v) { return v.trim() !== ''; })) rows.push(row);
+        row = [];
+        cell = '';
+      } else {
+        cell += ch;
+      }
+    }
+    row.push(cell);
+    if (row.some(function (v) { return v.trim() !== ''; })) rows.push(row);
+    return rows;
+  }
+
+  function normHeader(h) {
+    return String(h || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  }
+
+  function cleanCsvText(v) {
+    let s = String(v == null ? '' : v).trim();
+    // Strip leading formula-neutralization apostrophe if re-importing our own export
+    if (s.length > 1 && s[0] === "'" && /^[=+\-@\t\r]/.test(s[1])) s = s.slice(1);
+    return s;
+  }
+
+  function parseCsvImport(csvText, kind) {
+    const mode = String(kind || 'customers').toLowerCase();
+    const rawRows = parseCsvRows(csvText);
+    const errors = [];
+    if (!rawRows.length) {
+      return { headers: [], rows: [], errors: ['CSV file is empty.'] };
+    }
+
+    const headers = rawRows[0].map(function (h) { return cleanCsvText(h); });
+    const hMap = Object.create(null);
+    headers.forEach(function (h, idx) { hMap[normHeader(h)] = idx; });
+
+    const getVal = function (cells, keys) {
+      for (let i = 0; i < keys.length; i++) {
+        const idx = hMap[normHeader(keys[i])];
+        if (idx != null && cells[idx] != null) return cleanCsvText(cells[idx]);
+      }
+      return '';
+    };
+
+    const parsed = [];
+    const now = Date.now();
+    const VALID_RULES = ['none', 'weekly', 'biweekly', 'monthly'];
+
+    for (let r = 1; r < rawRows.length; r++) {
+      const cells = rawRows[r];
+      const lineNum = r + 1;
+      const name = getVal(cells, ['name', 'party', 'customer', 'supplier', 'item', 'title']);
+      if (!name) {
+        errors.push('Row ' + lineNum + ': missing Name.');
+        continue;
+      }
+
+      if (mode === 'customers') {
+        const phoneRaw = getVal(cells, ['phone', 'mobile', 'whatsapp', 'tel']);
+        const digits = phoneRaw.replace(/\D+/g, '');
+        const phone = digits.length === 12 && digits.startsWith('91') ? digits.slice(2)
+          : digits.length === 11 && digits.startsWith('0') ? digits.slice(1)
+          : digits;
+        const tag = getVal(cells, ['landmark', 'tag', 'note', 'address', 'area']) || '—';
+        const balStr = getVal(cells, ['openingbalance', 'balance', 'bal', 'due', 'amount']);
+        const bal = balStr === '' ? 0 : Number(balStr.replace(/[^0-9.-]/g, ''));
+        if (!isFinite(bal)) {
+          errors.push('Row ' + lineNum + ': invalid balance "' + balStr + '".');
+          continue;
+        }
+        const ruleRaw = getVal(cells, ['reminderrule', 'reminder', 'schedule']).toLowerCase();
+        const reminderRule = VALID_RULES.indexOf(ruleRaw) !== -1 ? ruleRaw : 'none';
+        parsed.push({
+          id: 'imp_c_' + now + '_' + r,
+          name: name,
+          phone: phone,
+          tag: tag,
+          bal: Math.round(bal * 100) / 100,
+          ln: bal !== 0 ? 'Imported balance' : 'Imported',
+          lt: now,
+          createdAt: now,
+          reminderRule: reminderRule,
+          nextReminderAt: null,
+          lastReminderAt: null
+        });
+      } else if (mode === 'suppliers') {
+        const phoneRaw = getVal(cells, ['phone', 'mobile', 'whatsapp', 'tel']);
+        const digits = phoneRaw.replace(/\D+/g, '');
+        const phone = digits.length === 12 && digits.startsWith('91') ? digits.slice(2)
+          : digits.length === 11 && digits.startsWith('0') ? digits.slice(1)
+          : digits;
+        const tag = getVal(cells, ['category', 'tag', 'note', 'address', 'type']) || 'Wholesale';
+        const balStr = getVal(cells, ['amounttopay', 'openingbalance', 'balance', 'bal', 'topay', 'owed']);
+        const bal = balStr === '' ? 0 : Number(balStr.replace(/[^0-9.-]/g, ''));
+        if (!isFinite(bal)) {
+          errors.push('Row ' + lineNum + ': invalid amount "' + balStr + '".');
+          continue;
+        }
+        parsed.push({
+          id: 'imp_s_' + now + '_' + r,
+          name: name,
+          phone: phone,
+          tag: tag,
+          bal: Math.round(bal * 100) / 100,
+          ln: bal !== 0 ? 'Imported balance' : 'Imported',
+          lt: now,
+          createdAt: now
+        });
+      } else if (mode === 'items') {
+        const unit = getVal(cells, ['unit', 'uom']) || 'pcs';
+        const stock = Number(getVal(cells, ['stock', 'qty', 'quantity']).replace(/[^0-9.-]/g, '') || 0);
+        const low = Number(getVal(cells, ['lowalert', 'low', 'minstock', 'threshold']).replace(/[^0-9.-]/g, '') || 5);
+        const maxStock = Number(getVal(cells, ['maxstock', 'max', 'capacity']).replace(/[^0-9.-]/g, '') || Math.max(20, stock * 2, low * 6));
+        const price = Number(getVal(cells, ['unitprice', 'price', 'rate']).replace(/[^0-9.-]/g, '') || 0);
+        const aliasRaw = getVal(cells, ['aliases', 'alias', 'keywords']);
+        const al = aliasRaw
+          ? aliasRaw.split(/[|;]/).map(function (a) { return a.trim().toLowerCase(); }).filter(Boolean)
+          : [name.toLowerCase()];
+        if (!isFinite(stock) || !isFinite(low) || !isFinite(price)) {
+          errors.push('Row ' + lineNum + ': invalid number for stock/low/price.');
+          continue;
+        }
+        parsed.push({
+          id: 'imp_i_' + now + '_' + r,
+          name: name,
+          unit: unit,
+          stock: Math.max(0, +stock.toFixed(3)),
+          low: Math.max(0, +low.toFixed(3)),
+          maxStock: Math.max(1, +maxStock.toFixed(3)),
+          price: Math.max(0, Math.round(price * 100) / 100),
+          al: al
+        });
+      } else {
+        errors.push('Unknown import kind: ' + mode);
+        break;
+      }
+    }
+
+    return { headers: headers, rows: parsed, errors: errors };
   }
 
   const DEMO_CHIPS_BY_LANG = {
@@ -351,7 +680,6 @@
     ]
   };
 
-  // Backwards-compatible default chips array (pure English default)
   const DEMO_CHIPS = DEMO_CHIPS_BY_LANG.en.slice();
 
   // Short, simple, trilingual SOP guide (7 pages + 1 Thank You page in printable PDF)
@@ -419,7 +747,7 @@
         hi: [
           'उधार के लिए बोलें: "रमेश के 200 रुपये उधार लिखो"।',
           'जमा के लिए बोलें: "प्रिया ने 500 रुपये जमा किए"।',
-          'स्टॉक के लिए बोलें: "2 पैकेट दूध कम करो"।',
+          'स्टॉक के लिए बोलें: "2 पैकेट दूध कम करो"।'
         ]
       },
       tips: {
@@ -611,9 +939,11 @@
   ];
 
   return {
-    VERSION: '3.0.0',
+    VERSION: '5.0.0',
     emptySeed: emptySeed,
     seed: seed,
+    CSV_TEMPLATES: CSV_TEMPLATES,
+    parseCsvImport: parseCsvImport,
     DEMO_CHIPS: DEMO_CHIPS,
     DEMO_CHIPS_BY_LANG: DEMO_CHIPS_BY_LANG,
     SOP_SECTIONS: SOP_SECTIONS

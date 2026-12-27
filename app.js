@@ -60,7 +60,7 @@
       tc_4: 'Memory', tc_4d: 'Guessing totals when two names match.',
       tc_5: 'Manual SMS', tc_5d: 'Typing payment links one by one.',
       tc_6: 'Spreadsheets', tc_6d: 'Slow to tap during morning rush hour.',
-      ts_1v: '6+ notebooks', ts_1l: 'replaced in one place', ts_2v: '4+ hrs', ts_2l: 'lost weekly on manual reconciliation',
+      ts_1v: '6+ books', ts_1l: 'replaced in one place', ts_2v: '4+ hrs', ts_2l: 'lost weekly reconciling',
       orb_left: 'Your whole ledger, in one app', orb_right: 'Everything on it, connected.', orb_you: 'Your shop',
       oc_1: 'Voice', oc_2: 'Credit', oc_3: 'Payments', oc_4: 'Stock', oc_5: 'Receipts', oc_6: 'Reports',
       all_title: 'BolKhata', all_sub: 'All of the above', all_price: '₹0 / local',
@@ -311,6 +311,14 @@
       a: { en: 'Yes. Standard mode uses your browser’s speech engine and our local parser with zero API keys. Cloud Voice (Sarvam Saaras v4 / Gemini AI) is strictly optional BYOK.', hinglish: 'Haan. Standard mode bina API key ke chalta hai. Cloud Voice optional BYOK hai.', hi: 'हाँ। स्टैंडर्ड मोड बिना किसी API की के चलता है। क्लाउड वॉइस केवल वैकल्पिक है।' }
     },
     {
+      q: { en: 'Which languages does the voice ledger understand?', hinglish: 'Voice ledger kaunsi bhashayein samajhta hai?', hi: 'वॉइस लेज़र कौन सी भाषाएँ समझता है?' },
+      a: { en: 'Speak naturally in English, Hinglish, or Hindi (including Devanagari speech and numbers). Switch your interface language anytime between English, Hinglish, and Hindi.', hinglish: 'English, Hinglish aur Hindi (Devanagari sahit) aaram se samajhta hai. Kabhi bhi language badlein.', hi: 'इंग्लिश, हिंग्लिश और हिंदी (देवनागरी सहित) आसानी से समझता है। कभी भी भाषा बदलें।' }
+    },
+    {
+      q: { en: 'What if I say the wrong amount or there are duplicate names?', hinglish: 'Galat amount ya ek jaise naam ho to kya hoga?', hi: 'ग़लत रकम या एक जैसे नाम हों तो क्या होगा?' },
+      a: { en: 'Every entry triggers an 8-second Undo fuse plus Edit button. When two customers share a name, a clean picker pops up so you always update the right account.', hinglish: 'Har entry par 8-second Undo aur Edit button milta hai. Same naam par picker khulta hai.', hi: 'हर एंट्री पर 8-सेकंड अंडू और एडिट बटन मिलता है। एक जैसे नाम पर पिकर खुलता है।' }
+    },
+    {
       q: { en: 'Where is my shop data saved?', hinglish: 'Meri dukaan ka data kahan save hota hai?', hi: 'मेरी दुकान का डेटा कहाँ सेव होता है?' },
       a: { en: 'Everything stays privately in local browser storage. Download a JSON backup from Settings before switching devices or clearing browser history.', hinglish: 'Sab kuch isi browser mein private rehta hai. Phone badalne se pehle JSON backup download kar lein.', hi: 'सब कुछ इसी ब्राउज़र में निजी रहता है। फ़ोन बदलने से पहले JSON बैकअप डाउनलोड करें।' }
     },
@@ -332,12 +340,16 @@
     standard: {
       eyebrow: 'Local Browser Edition',
       price: '₹0',
+      unit: '/ forever',
+      tag: '100% Free Core',
       desc: 'Your full ledger, parser, UPI QR codes, CSV exports, and printable PDFs run right in your browser.',
       items: ['Unlimited local customers & items', 'English, Hinglish & Hindi speech parser', 'Offline ISO UPI QR & tear receipts', 'Formula-safe CSV & A4 PDF statements', '3-sample local Owner Voice Lock']
     },
     cloud: {
       eyebrow: 'Bring Your Own Key (BYOK)',
       price: 'BYOK',
+      unit: '/ own key',
+      tag: 'Optional BYOK',
       desc: 'Optionally connect Sarvam Saaras v4 or Gemini AI directly from your browser with automatic local fallback.',
       items: ['Everything inside Standard edition', 'Sarvam Saaras v4 Indic transcription', 'Gemini AI structured parsing fallback', 'Session-only or local key storage', 'Zero server fees from BolKhata']
     }
@@ -386,7 +398,12 @@
     } catch {}
   }
 
-  /* ═══════════ HOME ABSTRACT DEMO TABS (ZERO FAKE NAMES!) ═══════════ */
+  /* ═══════════ HOME RICH DEMO WORKSPACE (ZERO FAKE NAMES!) ═══════════ */
+  function buildHeatCells() {
+    const levels = ['l0','l1','l2','l0','l3','l2','l1','l2','l3','l1','l0','l2','l3','l2','l1','l0','l2','l3','l3','l2','l1','l0','l1','l2','l3','l1','l2','l0','l2','l3','l2','l1','l3','l2','l1'];
+    return levels.map(l => `<i class="${l}"></i>`).join('');
+  }
+
   function renderDemoAppTab(tab) {
     ui.demoTab = tab || 'overview';
     $$('#demoAppTabs .lp-app-tab').forEach(b => {
@@ -398,37 +415,67 @@
     if (!body) return;
     if (ui.demoTab === 'overview') {
       body.innerHTML = `
-        <div class="dm-card" style="background:#c4f041"><span class="mskel w40"></span><div class="mpill mpill--dark" style="width:92px;height:24px"></div><span class="mskel w70"></span></div>
-        <div class="dm-card"><span class="mskel w50"></span><div class="mpill" style="width:74px;height:24px"></div><span class="mskel w60"></span></div>
-        <div class="dm-card" style="background:#f3bd77"><span class="mskel w40"></span><div class="mpill mpill--dark" style="width:46px;height:24px"></div><span class="mskel w70"></span></div>
-        <div class="dm-card dm-card--wide">
-          <div style="display:flex;justify-content:space-between;align-items:center"><span class="mskel w40"></span><span class="mpill mpill--soft"></span></div>
-          <div style="display:flex;align-items:center;gap:.8rem"><span class="mskel w50"></span><div class="mbar"><i style="width:74%"></i></div></div>
-          <div style="display:flex;align-items:center;gap:.8rem"><span class="mskel w40"></span><div class="mbar"><i style="width:48%"></i></div></div>
+        <div class="dm-card dm-card--lime">
+          <span class="mono" style="font-size:.66rem;font-weight:700">VOICE QUICK</span>
+          <span class="dm-title">Speak a counter entry in 3 seconds</span>
+          <span class="dm-speak-pill">▶ Speak</span>
+        </div>
+        <div class="dm-card">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span class="dm-title">Today’s Reminders</span><span class="mono" style="font-size:.62rem;background:#efefec;padding:2px 6px;border-radius:99px">2 due</span></div>
+          <div class="dm-rem-row"><span class="dm-rem-dot"></span><span>Evening follow-up</span></div>
+          <div class="dm-rem-row"><span class="dm-rem-dot" style="background:#aac2aa"></span><span>Restock staples list</span></div>
+        </div>
+        <div class="dm-card">
+          <div class="dm-heat-head"><span class="dm-heat-num">97</span><span class="dm-sub mono">entries</span></div>
+          <div class="dm-heat-grid" aria-hidden="true">${buildHeatCells()}</div>
+        </div>
+        <div class="dm-note-strip">
+          <div class="dm-note-tile is-dark">
+            <div class="dm-mini-wave" aria-hidden="true"><i style="height:8px"></i><i style="height:16px"></i><i style="height:10px"></i><i style="height:18px"></i><i style="height:7px"></i><i style="height:14px"></i></div>
+            <span class="dm-title">Morning Sales Note</span>
+            <span class="dm-sub mono">09:15 AM</span>
+          </div>
+          <div class="dm-note-tile">
+            <span class="mono" style="font-size:.6rem;background:#f3bd77;width:fit-content;padding:2px 6px;border-radius:99px">STOCK</span>
+            <span class="dm-title">Restock Checklist</span>
+            <span class="dm-sub">3 low alerts</span>
+          </div>
+          <div class="dm-note-tile is-dark">
+            <div class="dm-mini-wave" aria-hidden="true"><i style="height:12px"></i><i style="height:6px"></i><i style="height:17px"></i><i style="height:11px"></i><i style="height:15px"></i><i style="height:8px"></i></div>
+            <span class="dm-title">Payment Summary</span>
+            <span class="dm-sub mono">Verified</span>
+          </div>
+          <div class="dm-note-tile" style="background:#bce6fa">
+            <span class="mono" style="font-size:.6rem;background:#000;color:#fff;width:fit-content;padding:2px 6px;border-radius:99px">PDF</span>
+            <span class="dm-title">Monthly Statement</span>
+            <span class="dm-sub">Ready to export</span>
+          </div>
         </div>
       `;
     } else if (ui.demoTab === 'ledger') {
       body.innerHTML = `
         <div class="dm-card dm-card--wide">
-          <div style="display:flex;justify-content:space-between;align-items:center"><span class="mskel w40"></span><span class="mpill"></span></div>
-          <div style="display:flex;justify-content:space-between;align-items:center"><span class="mskel w60"></span><span class="mpill mpill--coral"></span></div>
-          <div style="display:flex;justify-content:space-between;align-items:center"><span class="mskel w50"></span><span class="mpill mpill--dark"></span></div>
-          <div style="display:flex;justify-content:space-between;align-items:center"><span class="mskel w70"></span><span class="mpill mpill--soft"></span></div>
+          <div class="dm-title">Recent Credit &amp; Payment Flow</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:.35rem 0;border-top:1px solid rgba(0,0,0,.07)"><span class="mskel w40"></span><span class="mpill">Credit</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:.35rem 0;border-top:1px solid rgba(0,0,0,.07)"><span class="mskel w60"></span><span class="mpill mpill--coral">Payment</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:.35rem 0;border-top:1px solid rgba(0,0,0,.07)"><span class="mskel w50"></span><span class="mpill mpill--dark"></span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:.35rem 0;border-top:1px solid rgba(0,0,0,.07)"><span class="mskel w70"></span><span class="mpill mpill--soft"></span></div>
         </div>
       `;
     } else if (ui.demoTab === 'stock') {
       body.innerHTML = `
         <div class="dm-card dm-card--span2">
+          <div class="dm-title">Shelf Capacity Overview</div>
           <div style="display:flex;align-items:center;gap:.8rem"><span class="mskel w40"></span><div class="mbar"><i style="width:82%"></i></div></div>
           <div style="display:flex;align-items:center;gap:.8rem"><span class="mskel w50"></span><div class="mbar"><i style="width:24%;background:#fa8e66"></i></div></div>
           <div style="display:flex;align-items:center;gap:.8rem"><span class="mskel w60"></span><div class="mbar"><i style="width:62%"></i></div></div>
         </div>
-        <div class="dm-card" style="background:#fa8e66"><span class="mskel w50"></span><div class="mpill mpill--dark" style="width:52px;height:26px"></div></div>
+        <div class="dm-card" style="background:#fa8e66;color:#000"><span class="dm-title">Low Stock Alert</span><div class="mpill mpill--dark" style="width:58px;height:26px;margin-top:auto"></div></div>
       `;
     } else {
       body.innerHTML = `
-        <div class="dm-card" style="align-items:center"><div class="lp-mock-qr" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="mskel w60"></span></div>
-        <div class="dm-card dm-card--span2" style="background:#bce6fa"><span class="mskel w40"></span><span class="mskel w70"></span><span class="mskel w50"></span><span class="mpill mpill--dark" style="width:128px;height:26px;margin-top:auto"></span></div>
+        <div class="dm-card" style="align-items:center"><div class="lp-mock-qr" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="dm-sub mono">UPI QR READY</span></div>
+        <div class="dm-card dm-card--span2 dm-card--sky"><span class="dm-title">Polite WhatsApp Reminder</span><span class="mskel w70"></span><span class="mskel w50"></span><span class="dm-speak-pill" style="margin-top:auto;background:#059669;color:#fff">Send ↗</span></div>
       `;
     }
   }
@@ -439,6 +486,8 @@
     $('#planSwitch')?.setAttribute('aria-checked', ui.cloudPlan ? 'true' : 'false');
     if ($('#planEyebrow')) $('#planEyebrow').textContent = data.eyebrow;
     if ($('#planPrice')) $('#planPrice').textContent = data.price;
+    if ($('#planPriceUnit')) $('#planPriceUnit').textContent = data.unit;
+    if ($('#planTag')) $('#planTag').textContent = data.tag;
     if ($('#planDesc')) $('#planDesc').textContent = data.desc;
     const ul = $('#planIncList');
     if (ul) ul.innerHTML = data.items.map(it => `<li>${esc(it)}</li>`).join('');

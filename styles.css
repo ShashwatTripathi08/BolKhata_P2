@@ -512,8 +512,9 @@ body.has-dock .lp-footer { padding-bottom: 180px; }
   position: relative;
 }
 .lp-demo__sticky {
-  position: sticky; top: 82px; z-index: 4; text-align: center;
-  margin-bottom: clamp(28px, 4vw, 52px); pointer-events: none;
+  position: relative; z-index: 2; text-align: center;
+  padding: clamp(16px, 2.5vw, 32px) 1rem clamp(28px, 4vw, 48px);
+  margin-bottom: 0; pointer-events: none;
 }
 .lp-demo-head {
   font-size: clamp(2.1rem, calc(5.8vw - var(--head-progress, 0) * 2.2vw), 4.9rem);
@@ -1398,6 +1399,333 @@ label { display: block; font-weight: 600; font-size: 0.82rem; margin: 0; }
   .reports-kpi-grid, .picker-grid { grid-template-columns: 1fr; }
   .lp-btn--nav .lp-btn-pill { padding: 0 12px; font-size: 0.78rem; }
   .lp-brand__word { font-size: 0.86rem; }
+}
+
+/* ═══════════════════════════════════════════════════
+   V4.1 EXTREME 1-TO-1 LOOPSII VISUAL POLISH
+   ═══════════════════════════════════════════════════ */
+
+/* 1. Band 0: Flush edge-to-edge Swiss poster mosaic */
+.lp-hero__frame { padding: 38px 28px; }
+.lp-mosaic { gap: 0 !important; max-width: 100%; border: 1px solid rgba(0, 0, 0, 0.08); }
+.lp-mosaic-cell { padding: 0 !important; border-radius: 0 !important; }
+.lp-mosaic-cell svg { width: 100%; height: 100%; display: block; }
+.lp-mosaic-cell--center { border-radius: 50% !important; padding: 14% !important; margin: 4%; aspect-ratio: auto; }
+
+/* 2. Band 1: Intro blurred pastel cluster */
+.lp-intro { overflow: clip; }
+.lp-intro-cluster {
+  position: relative;
+  height: 150px;
+  max-width: 720px;
+  margin: 2.5rem auto -5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4rem;
+  filter: blur(var(--intro-cluster-blur, 14px));
+  transform: translateY(var(--intro-cluster-y, 0px));
+  pointer-events: none;
+  will-change: transform, filter;
+}
+.lp-ic { display: block; border-radius: 50%; flex-shrink: 0; opacity: 0.9; }
+.lp-ic--sky { width: 92px; height: 92px; background: #bce6fa; transform: translateY(14px); }
+.lp-ic--lime { width: 118px; height: 118px; background: #c4f041; border-radius: 36px; transform: rotate(18deg) translateY(-10px); }
+.lp-ic--coral { width: 86px; height: 86px; background: #fa8e66; transform: translateY(22px); }
+.lp-ic--sage { width: 104px; height: 104px; background: #aac2aa; border-radius: 28px; transform: rotate(-14deg); }
+.lp-ic--apricot { width: 84px; height: 84px; background: #f3bd77; transform: translateY(-16px); }
+
+/* 3. Band 3: 6 Pastel Plates + Full App Shell + Toast + Ask Orb */
+.lp-demo-stage { padding: 38px 26px; max-width: 1120px; }
+.lp-plate--t1 { background: #bce6fa; width: 34%; height: 48%; top: 2px; left: 2px; transform: rotate(-2deg); }
+.lp-plate--t2 { background: #c4f041; width: 36%; height: 44%; top: -8px; left: 32%; transform: rotate(1deg); }
+.lp-plate--t3 { background: #fa8e66; width: 34%; height: 48%; top: 6px; right: 2px; transform: rotate(2deg); }
+.lp-plate--b1 { background: #aac2aa; width: 36%; height: 48%; bottom: 0; left: 10px; transform: rotate(1.5deg); }
+.lp-plate--b2 { background: #e0f661; width: 34%; height: 44%; bottom: -8px; left: 34%; transform: rotate(-1.2deg); }
+.lp-plate--b3 { background: #f3bd77; width: 36%; height: 48%; bottom: 2px; right: 6px; transform: rotate(-1.8deg); }
+
+.lp-demo-toast {
+  position: absolute; top: 18px; right: 18px; z-index: 6;
+  display: inline-flex; align-items: center; gap: 0.55rem;
+  padding: 0.52rem 0.9rem; border-radius: 999px;
+  background: #000; color: #fff; font: 600 0.74rem 'Plus Jakarta Sans', sans-serif;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+}
+.lp-dt-dot { width: 7px; height: 7px; border-radius: 50%; background: #c4f041; }
+.lp-dt-cta { background: #c4f041; color: #000; padding: 0.16rem 0.52rem; border-radius: 999px; font-size: 0.68rem; }
+
+.lp-app-win { position: relative; }
+.lp-app-shell { display: grid; grid-template-columns: 54px 1fr; min-height: 360px; }
+.lp-app-rail {
+  background: #e7e7e2; border-right: 1px solid rgba(0, 0, 0, 0.08);
+  padding: 0.85rem 0; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+}
+.lp-rail-ico {
+  width: 34px; height: 34px; border-radius: 10px;
+  display: grid; place-items: center; color: #555;
+}
+.lp-rail-ico.is-on { background: #000; color: #c4f041; }
+.lp-rail-badge {
+  margin-top: auto; width: 32px; height: 32px; border-radius: 10px;
+  background: #c4f041; color: #000; font-size: 0.68rem; font-weight: 700;
+  display: grid; place-items: center;
+}
+.lp-app-main { padding: 1.15rem 1.3rem 1.35rem; min-width: 0; }
+.lp-app-greet {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+  padding-bottom: 0.9rem; margin-bottom: 0.95rem; border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+.lp-app-greet strong { display: block; font-size: 1.05rem; color: #000; }
+.lp-app-greet .mut { font-size: 0.78rem; color: #555; }
+.lp-app-date { font-size: 0.66rem; background: #fff; border: 1px solid rgba(0, 0, 0, 0.12); padding: 0.2rem 0.55rem; border-radius: 999px; color: #000; }
+.lp-app-body { padding: 0 !important; min-height: 220px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* Demo internal rich cards */
+.dm-card--dark { background: #141414; color: #fff; border-color: #000; }
+.dm-card--lime { background: #c4f041; color: #000; }
+.dm-card--apricot { background: #f3bd77; color: #000; }
+.dm-card--sky { background: #bce6fa; color: #000; }
+.dm-title { font-size: 0.82rem; font-weight: 700; line-height: 1.25; }
+.dm-sub { font-size: 0.72rem; opacity: 0.7; }
+.dm-speak-pill { display: inline-flex; align-items: center; gap: 0.35rem; background: #000; color: #c4f041; border-radius: 999px; padding: 0.32rem 0.75rem; font: 700 0.72rem 'Plus Jakarta Sans', sans-serif; width: fit-content; }
+.dm-rem-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.72rem; padding: 0.32rem 0; border-top: 1px solid rgba(0, 0, 0, 0.08); }
+.dm-rem-dot { width: 8px; height: 8px; border-radius: 50%; background: #fa8e66; flex-shrink: 0; }
+.dm-heat-head { display: flex; align-items: baseline; justify-content: space-between; }
+.dm-heat-num { font: 700 1.45rem/1 'Geist Mono', monospace; color: #000; }
+.dm-heat-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 0.2rem; }
+.dm-heat-grid i { aspect-ratio: 1; border-radius: 3px; background: rgba(0, 0, 0, 0.08); display: block; }
+.dm-heat-grid i.l1 { background: rgba(0, 0, 0, 0.25); }
+.dm-heat-grid i.l2 { background: rgba(0, 0, 0, 0.55); }
+.dm-heat-grid i.l3 { background: #000; }
+.dm-note-strip { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+.dm-note-tile { background: #fff; border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 14px; padding: 0.78rem 0.85rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.dm-note-tile.is-dark { background: #141414; color: #fff; }
+.dm-mini-wave { display: flex; gap: 3px; align-items: center; height: 18px; }
+.dm-mini-wave i { width: 3px; border-radius: 99px; background: #c4f041; display: block; }
+
+.lp-ask-orb {
+  position: absolute; right: 16px; bottom: 16px; z-index: 5;
+  display: inline-flex; align-items: center; gap: 0.42rem;
+  padding: 0.46rem 0.85rem 0.46rem 0.56rem; border-radius: 999px;
+  background: #000; color: #fff; font: 600 0.76rem 'Plus Jakarta Sans', sans-serif;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.26);
+}
+.lp-ask-orb img { border-radius: 6px; }
+
+/* 4. Band 4: Staggered 8-col Swapping Paper-Book Tax Grid + Giant Double-Loop */
+.lp-tax-swap-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  border-top: 1px solid var(--lp-line);
+  border-left: 1px solid var(--lp-line);
+  margin-bottom: 4.2rem;
+}
+.lp-tax-swap-grid .lp-tax-card {
+  position: relative;
+  border-right: 1px solid var(--lp-line);
+  border-bottom: 1px solid var(--lp-line);
+  padding: 1.35rem 1.15rem;
+  display: flex; flex-direction: column; gap: 0.4rem;
+  transition: opacity 0.38s ease, transform 0.38s ease;
+}
+.lp-tc-ico {
+  width: 38px; height: 38px; border-radius: 12px;
+  background: var(--tc-bg, var(--lp-main));
+  display: grid; place-items: center; font-size: 1.1rem; margin-bottom: 0.3rem;
+}
+.lp-tc-r1c1 { grid-column: 1 / span 2; grid-row: 1; }
+.lp-tc-r1c3 { grid-column: 3 / span 2; grid-row: 1; }
+.lp-tc-r1c5 { grid-column: 5 / span 2; grid-row: 1; }
+.lp-tc-stat1 { grid-column: 7 / span 2; grid-row: 1; }
+.lp-tc-r2c2 { grid-column: 2 / span 2; grid-row: 2; }
+.lp-tc-r2c4 { grid-column: 4 / span 2; grid-row: 2; }
+.lp-tc-r2c6 { grid-column: 6 / span 1; grid-row: 2; }
+.lp-tc-stat2 { grid-column: 7 / span 2; grid-row: 2; }
+.lp-tax-stat-cell {
+  border-right: 1px solid var(--lp-line); border-bottom: 1px solid var(--lp-line);
+  padding: 1.35rem; display: flex; flex-direction: column; justify-content: center;
+  background: color-mix(in srgb, var(--lp-main) 26%, var(--lp-white));
+}
+.lp-tax-stat-cell strong { font-size: clamp(1.55rem, 2.5vw, 2.2rem); line-height: 1.05; }
+.lp-tax-stat-cell span { font-size: 0.78rem; color: var(--lp-muted); margin-top: 0.25rem; }
+
+.lp-double-loop {
+  position: absolute; width: 250px; height: 160px; opacity: 0.85;
+  top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-12deg);
+  pointer-events: none; z-index: 0;
+}
+.lp-orbit-stem { position: relative; }
+.lp-dot--stem { bottom: -4px; left: 50%; transform: translateX(-50%); }
+
+/* 5. Band 5: Rich Mini UIs on All 6 Sticky Highlight Cards */
+.lp-mock-card { width: min(350px, 100%); padding: 1.25rem 1.3rem; }
+.lp-gauge-svg { width: 100%; height: auto; display: block; }
+.lp-legend-row { display: flex; align-items: center; justify-content: center; gap: 0.85rem; font-size: 0.68rem; color: #444; }
+.lp-legend-row span { display: inline-flex; align-items: center; gap: 0.32rem; }
+.lp-legend-row i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+.lp-mock-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.mb-col { display: flex; flex-direction: column; gap: 0.42rem; }
+.mb-head { display: inline-flex; align-items: center; gap: 0.28rem; font-size: 0.64rem; font-weight: 700; color: #333; margin-bottom: 0.1rem; }
+.mb-head i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.mb-tile { background: #f4f4f1; border-radius: 10px; padding: 0.48rem 0.5rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.mb-chip { font: 700 0.58rem 'Geist Mono', monospace; background: #ffd9cc; color: #991b1b; padding: 0.12rem 0.36rem; border-radius: 99px; width: fit-content; }
+.mb-chip--warm { background: #f3bd77; color: #000; }
+.mb-check { width: 16px; height: 16px; border-radius: 50%; background: #c4f041; color: #000; font-size: 0.62rem; font-weight: 800; display: grid; place-items: center; }
+
+.lp-mock-gantt { position: relative; gap: 0.72rem; padding-top: 1.55rem; }
+.mg-line { position: absolute; top: 10px; bottom: 14px; left: 46%; width: 1.5px; background: #000; opacity: 0.28; }
+.mg-tag { position: absolute; top: -4px; left: 50%; transform: translateX(-50%); background: #000; color: #fff; font-size: 0.56rem; padding: 0.12rem 0.38rem; border-radius: 99px; white-space: nowrap; }
+.mg-row { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 0.5rem; font-size: 0.72rem; font-weight: 600; }
+.mg-track { position: relative; height: 22px; background: rgba(0, 0, 0, 0.06); border-radius: 99px; }
+.mg-track i { position: absolute; top: 3px; bottom: 3px; border-radius: 99px; display: block; }
+.mg-alert { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); background: #000; color: #fa8e66; font-size: 0.56rem; padding: 0.1rem 0.4rem; border-radius: 99px; }
+
+.mv-top { display: flex; align-items: center; gap: 0.75rem; }
+.mv-ring { width: 62px; height: 62px; flex-shrink: 0; }
+.mv-spec { gap: 4px; height: 34px; }
+.mv-spec i { background: #547354; }
+.mv-dots { display: flex; justify-content: space-between; font-size: 0.66rem; color: #547354; font-weight: 700; }
+
+.lp-mock-slip { background: #fffdf8; border: 1px solid rgba(0, 0, 0, 0.12); gap: 0.62rem; }
+.mslip-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; }
+.mslip-pill { background: #d7f5e8; color: #034f46; padding: 0.12rem 0.48rem; border-radius: 99px; font-weight: 700; font-size: 0.62rem; }
+.mslip-perf { border-top: 1.5px dashed rgba(0, 0, 0, 0.22); margin: 0.2rem 0; }
+.mslip-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.lp-mock-qr-sm { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 6px; background: #fff; border: 1px solid rgba(0, 0, 0, 0.14); border-radius: 8px; }
+.lp-mock-qr-sm i { width: 8px; height: 8px; background: #000; border-radius: 1px; display: block; }
+.lp-mock-qr-sm i:nth-child(even) { opacity: 0.35; }
+.mslip-send { background: #059669; color: #fff; font-size: 0.68rem; font-weight: 700; padding: 0.35rem 0.75rem; border-radius: 999px; }
+
+.mc-top { display: flex; align-items: center; justify-content: space-between; }
+.mc-pdf { background: #000; color: #fff; font-size: 0.6rem; font-weight: 700; padding: 0.16rem 0.5rem; border-radius: 999px; }
+
+/* 6. Band 6: Real Shaped Trapezoid Manila Folder Pocket Tabs */
+.lp-folder-stack { padding: 0.6rem 0; }
+.lp-folder-item {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin-top: -22px !important;
+}
+.lp-folder-item:first-child { margin-top: 0 !important; }
+.lp-folder-ear {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: var(--f-bg);
+  color: #000;
+  padding: 0.42rem 1.4rem 0.48rem;
+  border-radius: 16px 16px 0 0;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  border-bottom: 0;
+  width: fit-content;
+  position: relative;
+  z-index: 2;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 100%, 0 100%);
+}
+.lp-tab-left .lp-folder-ear { margin-left: 18px; }
+.lp-tab-center .lp-folder-ear { margin: 0 auto; }
+.lp-tab-right .lp-folder-ear { margin-left: auto; margin-right: 18px; }
+.lp-folder-ear .lp-hand { font-size: 1.45rem; color: #000; }
+.lp-folder-ear .mono { font-size: 0.68rem; opacity: 0.72; }
+.lp-folder-body {
+  display: block;
+  height: 52px;
+  border-radius: 18px 18px 10px 10px;
+  background: var(--f-bg);
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+}
+
+/* 7. Band 7: Oversized Swiss-Bauhaus Geometric Feature Marks */
+.lp-feature-card { aspect-ratio: 1 / 1.05; min-height: 250px; overflow: hidden; }
+.lp-geom { width: 112px !important; height: 112px !important; margin-left: -10px; margin-bottom: -10px; }
+
+/* 8. Band 8: True Notched Graph-Paper Workflow Cards */
+.lp-wf-frame { padding-bottom: 62px; }
+.lp-wf-card {
+  position: relative;
+  padding: 1.65rem 1.55rem 1.35rem;
+  min-height: 250px;
+  justify-content: space-between;
+  border-radius: 22px 22px 4px 22px;
+}
+.lp-wf-card::after {
+  content: "";
+  position: absolute;
+  right: -1px; bottom: -1px;
+  width: 28px; height: 28px;
+  border-radius: 28px 0 0 0;
+  background: var(--lp-grey);
+  border-top: 1px solid var(--lp-line);
+  border-left: 1px solid var(--lp-line);
+}
+.lp-wf-avatar {
+  width: 48px; height: 48px; border-radius: 14px;
+  background: #000; display: grid; place-items: center;
+  margin-bottom: 0.65rem;
+}
+.lp-wf-foot {
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--lp-black);
+  display: flex; align-items: center; justify-content: space-between;
+  padding-right: 18px;
+}
+.lp-wf-foot .lp-hand { font-size: 1.4rem; }
+.lp-wf-foot .mono { font-size: 0.72rem; letter-spacing: 0.06em; color: var(--lp-muted); }
+.lp-wf-nav--edge {
+  position: absolute; bottom: -21px; left: 50%; transform: translateX(-50%);
+  background: var(--lp-grey); padding: 0 12px;
+  display: flex; align-items: center; gap: 0.65rem; z-index: 4;
+}
+
+/* 9. Band 9: Exact Pricing Pair Proportions (gap: 0, massive ₹0 / forever) */
+.lp-pricing-grid { gap: 0 !important; border-radius: 28px; overflow: hidden; border: 1px solid var(--lp-line); }
+.lp-plan-card, .lp-plan-inc { border-radius: 0 !important; border: 0 !important; }
+.lp-plan-inc { border-left: 1px solid var(--lp-line) !important; }
+.lp-plan-price-row { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+.lp-plan-price { font-size: clamp(3.6rem, 6.4vw, 5.8rem) !important; letter-spacing: -0.05em; }
+.lp-plan-unit { font: 600 1.05rem 'Plus Jakarta Sans', sans-serif; opacity: 0.72; }
+
+/* 10. Band 10: Massive Edge-Bleeding Roadmap Numerals + White Circular Caveat Badge */
+.lp-rm-top { position: relative; min-height: 126px; overflow: hidden; padding: 0.8rem 1.2rem 0 !important; align-items: flex-start !important; }
+.lp-rm-num { font-size: clamp(6.5rem, 10vw, 8.8rem) !important; line-height: 0.78 !important; letter-spacing: -0.06em; margin-bottom: -14px; }
+.lp-rm-status {
+  position: relative; z-index: 2;
+  width: 60px; height: 60px; border-radius: 50% !important;
+  background: #fff !important; color: #000 !important;
+  display: grid; place-items: center; font-size: 1.05rem !important; font-weight: 700;
+  padding: 0 !important; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+  transform: rotate(8deg); flex-shrink: 0;
+}
+
+/* Mobile overrides for V4.1 elements */
+@media (max-width: 900px) {
+  .lp-tax-swap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lp-tc-r1c1, .lp-tc-r1c3, .lp-tc-r1c5, .lp-tc-r2c2, .lp-tc-r2c4, .lp-tc-r2c6, .lp-tc-stat1, .lp-tc-stat2 { grid-column: auto; grid-row: auto; }
+  .lp-app-shell { grid-template-columns: 1fr; }
+  .lp-app-rail { display: none; }
+  .dm-note-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dm-note-tile { min-width: 0; overflow-wrap: break-word; }
+  .lp-plan-inc { border-left: 0 !important; border-top: 1px solid var(--lp-line) !important; }
+}
+@media (max-width: 560px) {
+  .lp-demo-toast { display: none; }
+  .lp-plate--t1, .lp-plate--t2, .lp-plate--t3, .lp-plate--b1, .lp-plate--b2, .lp-plate--b3 { display: none; }
+  .lp-demo-stage { padding: 12px 0; }
+  .lp-app-body { grid-template-columns: 1fr; }
+  .dm-note-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lp-mock-board { grid-template-columns: 1fr; }
+  .lp-intro-cluster { gap: 0.6rem; height: 110px; }
+}
+@media (max-width: 420px) {
+  .dm-note-strip { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {

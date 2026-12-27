@@ -350,6 +350,38 @@
     };
   }
 
+  function computeIntroClusterMetrics(progress) {
+    var p = clamp(progress, 0, 1);
+    var y = lerp(40, -30, p);
+    var blur = p <= 0.5
+      ? lerp(18, 0, smoothstep(0, 0.5, p))
+      : lerp(0, 14, smoothstep(0.5, 1, p));
+    return {
+      progress: p,
+      y: Math.abs(y) < 0.0005 ? 0 : y,
+      blur: Math.abs(blur) < 0.0005 ? 0 : blur
+    };
+  }
+
+  var OUTRO_OFFSETS_Y = [22, -6, -28, 12];
+
+  function computeOutroWordState(pOutro, index, isMobile) {
+    var j = Math.max(0, index | 0);
+    var wp = clamp((clamp(pOutro, 0, 1) - j * 0.08) / 0.72, 0, 1);
+    var dir = j % 2 === 0 ? -1 : 1;
+    var scale = isMobile ? 0.45 : 1;
+    var baseY = OUTRO_OFFSETS_Y[j % OUTRO_OFFSETS_Y.length] * scale;
+    var offsetY = lerp(baseY * 1.9, baseY, smoothstep(0, 1, wp));
+    var offsetX = dir * (1 - smoothstep(0, 1, wp)) * (isMobile ? 8 : 18);
+    return {
+      p: wp,
+      dir: dir,
+      baseY: baseY === 0 ? 0 : baseY,
+      offsetY: Math.abs(offsetY) < 0.0005 ? 0 : offsetY,
+      offsetX: Math.abs(offsetX) < 0.0005 ? 0 : offsetX
+    };
+  }
+
   function getDualBtnAngle(index) {
     var sign = index % 2 === 0 ? -1 : 1;
     var mag = 4 + ((index * 3) % 3); // 4, 5, or 6 deg alternating
@@ -535,6 +567,8 @@
   function buildMosaicShapeSvg(shape, color) {
     var svg = createSvgEl('svg', {
       viewBox: '0 0 100 100',
+      preserveAspectRatio: 'none',
+      'shape-rendering': 'geometricPrecision',
       'aria-hidden': 'true',
       focusable: 'false'
     });
@@ -548,7 +582,7 @@
         node = createSvgEl('path', { d: 'M0 0 H100 A100 100 0 0 1 0 100 Z', fill: color });
         break;
       case 'circle':
-        node = createSvgEl('circle', { cx: '50', cy: '50', r: '48', fill: color });
+        node = createSvgEl('circle', { cx: '50', cy: '50', r: '50', fill: color });
         break;
       case 'half-arch':
         node = createSvgEl('path', { d: 'M0 100 V50 A50 50 0 0 1 100 50 V100 Z', fill: color });
@@ -557,7 +591,7 @@
         node = createSvgEl('path', { d: 'M0 100 C0 42 42 0 100 0 C100 58 58 100 0 100 Z', fill: color });
         break;
       case 'parallelogram':
-        node = createSvgEl('polygon', { points: '18,0 100,0 82,100 0,100', fill: color });
+        node = createSvgEl('polygon', { points: '20,0 100,0 80,100 0,100', fill: color });
         break;
       case 'triangle':
         node = createSvgEl('polygon', { points: '0,0 100,0 0,100', fill: color });
@@ -1191,7 +1225,8 @@
       container.innerHTML = '';
       container.style.display = 'grid';
       container.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))';
-      container.style.gap = 'var(--mosaic-gap, 8px)';
+      container.style.gap = '0px';
+      container.style.padding = '0px';
       container.style.setProperty('--mosaic-cols', String(cols));
       container.style.setProperty('--mosaic-rows', String(rows));
 
@@ -1207,6 +1242,7 @@
           cell.setAttribute('aria-hidden', 'true');
           cell.style.position = 'relative';
           cell.style.aspectRatio = '1 / 1';
+          cell.style.margin = '0px';
           cell.style.overflow = 'hidden';
           cell.style.transformOrigin = '50% 50%';
           cell.style.transition = 'transform 720ms ' + EASING.snap;
@@ -1216,7 +1252,7 @@
             cell.style.backgroundColor = '#fa8e66';
             cell.style.display = 'grid';
             cell.style.placeItems = 'center';
-            cell.style.padding = '19%';
+            cell.style.padding = '18%';
             cell.style.boxSizing = 'border-box';
             cell.appendChild(
               buildBolKhataMarkSvg({
@@ -1233,6 +1269,9 @@
             container.appendChild(cell);
             continue;
           }
+
+          cell.style.padding = '0px';
+          cell.style.borderRadius = '0px';
 
           var leftColor = c > 0 ? colorGrid[r * cols + (c - 1)] : '';
           var topColor = r > 0 ? colorGrid[(r - 1) * cols + c] : '';
@@ -1267,12 +1306,9 @@
         var item = cells[i];
         var stepRot = (rng() < 0.5 ? 1 : -1) * (rng() < 0.65 ? 90 : 180);
         item.deg += stepRot;
-        var shiftX = (rng() - 0.5) * 3;
-        var shiftY = (rng() - 0.5) * 3;
         var delay = Math.round(item.dist * 18);
         item.el.style.transitionDelay = delay + 'ms';
-        item.el.style.transform =
-          'translate3d(' + shiftX.toFixed(1) + 'px,' + shiftY.toFixed(1) + 'px,0) rotate(' + item.deg + 'deg)';
+        item.el.style.transform = 'rotate(' + item.deg + 'deg)';
 
         var nextColor = pickNonMatchingColor(item.color, '', '');
         item.color = nextColor;
@@ -1526,6 +1562,7 @@
     var rafId = null;
     var destroyed = false;
     var introItems = [];
+    var introClusterEl = null;
     var distractionEl = null;
     var demoHeadEl = null;
     var roadmapEl = null;
@@ -1573,6 +1610,7 @@
         };
       });
 
+      introClusterEl = safeGetEl('.lp-intro-cluster', scope);
       distractionEl = safeGetEl('.lp-distraction', scope);
       demoHeadEl = safeGetEl('.lp-demo-head', scope);
       roadmapEl = safeGetEl('.lp-roadmap', scope);
@@ -1662,6 +1700,28 @@
           } else {
             wordEl.style.color = lerpRGB(mutedRGB, inkRGB, st.t);
           }
+        }
+      }
+
+      // 1b. .lp-intro-cluster rising blurred pastel cluster into .lp-distraction
+      if (introClusterEl && !isHiddenInDOM(introClusterEl)) {
+        if (reduced) {
+          introClusterEl.style.setProperty('--intro-cluster-y', '0px');
+          introClusterEl.style.setProperty('--intro-cluster-blur', '0px');
+        } else {
+          var pCluster;
+          if (introItems.length && introItems[0].section && distractionEl && !isHiddenInDOM(distractionEl)) {
+            var ir = introItems[0].section.getBoundingClientRect();
+            var dtr = distractionEl.getBoundingClientRect();
+            var startTop = ir.top - vh * 0.78;
+            var endTop = dtr.top - vh * 0.14;
+            pCluster = clamp(-startTop / Math.max(1, endTop - startTop), 0, 1);
+          } else {
+            pCluster = computeSectionProgress(introClusterEl.getBoundingClientRect(), vh, 0.96, 0.08);
+          }
+          var cm = computeIntroClusterMetrics(pCluster);
+          introClusterEl.style.setProperty('--intro-cluster-y', cm.y.toFixed(2) + 'px');
+          introClusterEl.style.setProperty('--intro-cluster-blur', cm.blur.toFixed(2) + 'px');
         }
       }
 
@@ -1758,19 +1818,25 @@
         }
       }
 
-      // 5. .lp-outro kinetic staggered word progress
+      // 5. .lp-outro kinetic staggered diagonal word wave
       if (outroEl && !isHiddenInDOM(outroEl)) {
+        var isOutroMob = vw <= 640;
         var pOutro = reduced
           ? 1
           : computeSectionProgress(outroEl.getBoundingClientRect(), vh, 0.92, 0.25);
         outroEl.style.setProperty('--outro-p', pOutro.toFixed(4));
         for (var j = 0; j < outroWords.length; j++) {
           var ow = outroWords[j];
-          var wp = reduced ? 1 : clamp((pOutro - j * 0.08) / 0.72, 0, 1);
-          var dir = j % 2 === 0 ? -1 : 1;
-          ow.style.setProperty('--outro-p', wp.toFixed(4));
-          ow.style.setProperty('--outro-dir', String(dir));
+          var owState = reduced
+            ? { p: 1, dir: j % 2 === 0 ? -1 : 1, baseY: 0, offsetY: 0, offsetX: 0 }
+            : computeOutroWordState(pOutro, j, isOutroMob);
+          ow.style.setProperty('--outro-p', owState.p.toFixed(4));
+          ow.style.setProperty('--outro-dir', String(owState.dir));
           ow.style.setProperty('--word-i', String(j));
+          ow.style.setProperty('--outro-y', owState.offsetY.toFixed(2) + 'px');
+          ow.style.setProperty('--outro-x', owState.offsetX.toFixed(2) + 'px');
+          ow.style.transform =
+            'translate3d(' + owState.offsetX.toFixed(2) + 'px,' + owState.offsetY.toFixed(2) + 'px,0)';
         }
       }
     }
@@ -2787,6 +2853,310 @@
   }
 
   /* -------------------------------------------------------------------------
+   * 11b. initTaxSwap(rootOrOpts?)
+   * ---------------------------------------------------------------------- */
+  function initTaxSwap(rootOrOpts) {
+    var noop = {
+      swap: function () {},
+      pause: function () {},
+      resume: function () {},
+      refresh: function () {},
+      destroy: function () {}
+    };
+    if (!hasDOM()) return noop;
+
+    var isOptsObj =
+      rootOrOpts &&
+      typeof rootOrOpts === 'object' &&
+      rootOrOpts.nodeType !== 1 &&
+      ('root' in rootOrOpts || 'intervalMs' in rootOrOpts);
+    var scope = safeGetEl(isOptsObj ? rootOrOpts.root : rootOrOpts) || document;
+    var defaultInterval = Math.max(
+      1400,
+      Number(isOptsObj && rootOrOpts.intervalMs) || 4200
+    );
+
+    var grids = [];
+    if (scope && scope.classList && scope.classList.contains('lp-tax-swap-grid')) {
+      grids = [scope];
+    } else {
+      grids = safeQueryAll('.lp-tax-swap-grid', scope);
+    }
+    if (!grids.length) return noop;
+
+    var controllers = [];
+
+    function findTitleEl(card) {
+      return card.querySelector('[data-tax-title], .lp-tax-title, h3, h4, strong');
+    }
+    function findDescEl(card) {
+      return card.querySelector('[data-tax-desc], .lp-tax-desc, p');
+    }
+    function findIconEl(card) {
+      return card.querySelector('[data-tax-icon], .lp-tax-icon');
+    }
+    function readCardBg(card) {
+      if (card.style && typeof card.style.getPropertyValue === 'function') {
+        var inlineBg = card.style.getPropertyValue('--tc-bg');
+        if (inlineBg) return inlineBg.trim();
+      }
+      if (typeof window.getComputedStyle === 'function') {
+        try {
+          var cs = window.getComputedStyle(card).getPropertyValue('--tc-bg');
+          if (cs) return cs.trim();
+        } catch (_) {
+          // Ignore
+        }
+      }
+      return '';
+    }
+
+    function captureOriginals(card) {
+      var titleEl = findTitleEl(card);
+      var descEl = findDescEl(card);
+      var iconEl = findIconEl(card);
+      if (titleEl && card.dataset.origTitle == null) {
+        card.dataset.origTitle = titleEl.textContent || '';
+      }
+      if (descEl && card.dataset.origDesc == null) {
+        card.dataset.origDesc = descEl.textContent || '';
+      }
+      if (iconEl && card.dataset.origIcon == null) {
+        card.dataset.origIcon = iconEl.textContent || '';
+      }
+      if (card.dataset.origBg == null) {
+        card.dataset.origBg = readCardBg(card);
+      }
+      if (!card.dataset.taxSet) {
+        card.dataset.taxSet = 'orig';
+      }
+    }
+
+    function applyCardSet(card, useAlt) {
+      var titleEl = findTitleEl(card);
+      var descEl = findDescEl(card);
+      var iconEl = findIconEl(card);
+      var altTitle = card.getAttribute('data-alt-title');
+      var altDesc = card.getAttribute('data-alt-desc');
+      var altIcon = card.getAttribute('data-alt-icon');
+      var altBg = card.getAttribute('data-alt-bg') || card.getAttribute('data-alt-tc-bg');
+
+      if (titleEl) {
+        var nextTitle = useAlt && altTitle != null ? altTitle : card.dataset.origTitle;
+        if (nextTitle != null) titleEl.textContent = nextTitle;
+      }
+      if (descEl) {
+        var nextDesc = useAlt && altDesc != null ? altDesc : card.dataset.origDesc;
+        if (nextDesc != null) descEl.textContent = nextDesc;
+      }
+      if (iconEl) {
+        var nextIcon = useAlt && altIcon != null ? altIcon : card.dataset.origIcon;
+        if (nextIcon != null) iconEl.textContent = nextIcon;
+      }
+      if (altBg != null || card.dataset.origBg != null) {
+        var nextBg = useAlt && altBg != null ? altBg : card.dataset.origBg;
+        if (nextBg) card.style.setProperty('--tc-bg', nextBg);
+      }
+      card.dataset.taxSet = useAlt ? 'alt' : 'orig';
+      card.classList.toggle('is-swapped', Boolean(useAlt));
+    }
+
+    grids.forEach(function (grid) {
+      var cards = safeQueryAll('.lp-tax-card', grid);
+      var swappable = cards.filter(function (c) {
+        return (
+          c.getAttribute('data-alt-title') != null ||
+          c.getAttribute('data-alt-desc') != null ||
+          c.getAttribute('data-alt-icon') != null ||
+          c.getAttribute('data-alt-bg') != null ||
+          c.getAttribute('data-alt-tc-bg') != null
+        );
+      });
+      if (!swappable.length) return;
+
+      var intervalMs = Math.max(
+        1400,
+        Number(grid.getAttribute('data-swap-ms')) || defaultInterval
+      );
+      var useAlt = false;
+      var timerId = null;
+      var pendingTimers = [];
+      var paused = false;
+      var hovered = false;
+      var visible = true;
+      var destroyed = false;
+      var io = null;
+
+      swappable.forEach(captureOriginals);
+
+      function clearPending() {
+        for (var i = 0; i < pendingTimers.length; i++) {
+          clearTimeout(pendingTimers[i]);
+        }
+        pendingTimers.length = 0;
+      }
+
+      function stopTimer() {
+        if (timerId != null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function doSwap() {
+        if (destroyed) return;
+        useAlt = !useAlt;
+        clearPending();
+        var reduced = isReducedMotion();
+        for (var i = 0; i < swappable.length; i++) {
+          (function (card, idx) {
+            if (reduced) {
+              applyCardSet(card, useAlt);
+              return;
+            }
+            var delay = idx * 55;
+            var outTimer = setTimeout(function () {
+              if (destroyed) return;
+              card.style.transition =
+                'opacity 260ms ' + EASING.morph + ', transform 280ms ' + EASING.snap;
+              card.style.opacity = '0';
+              card.style.transform = 'translate3d(0,10px,0)';
+              var inTimer = setTimeout(function () {
+                if (destroyed) return;
+                applyCardSet(card, useAlt);
+                void card.offsetWidth;
+                card.style.transition =
+                  'opacity 340ms ' + EASING.morph + ', transform 420ms ' + EASING.spring;
+                card.style.opacity = '1';
+                card.style.transform = 'translate3d(0,0,0)';
+              }, 260);
+              pendingTimers.push(inTimer);
+            }, delay);
+            pendingTimers.push(outTimer);
+          })(swappable[i], i);
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        if (destroyed || paused || hovered || !visible || isReducedMotion()) return;
+        timerId = setInterval(doSwap, intervalMs);
+      }
+
+      function onEnter() {
+        hovered = true;
+        stopTimer();
+      }
+      function onLeave() {
+        hovered = false;
+        startTimer();
+      }
+      function onFocusOut(ev) {
+        if (!grid.contains(ev.relatedTarget)) {
+          hovered = false;
+          startTimer();
+        }
+      }
+      function onVisibility() {
+        visible = document.visibilityState !== 'hidden';
+        if (visible) startTimer();
+        else stopTimer();
+      }
+
+      grid.addEventListener('pointerenter', onEnter);
+      grid.addEventListener('pointerleave', onLeave);
+      grid.addEventListener('focusin', onEnter);
+      grid.addEventListener('focusout', onFocusOut);
+      document.addEventListener('visibilitychange', onVisibility);
+
+      if (typeof IntersectionObserver === 'function') {
+        io = new IntersectionObserver(
+          function (entries) {
+            var isVis = entries.some(function (en) {
+              return en.isIntersecting;
+            });
+            visible = isVis && document.visibilityState !== 'hidden';
+            if (visible) startTimer();
+            else stopTimer();
+          },
+          { threshold: 0.05 }
+        );
+        io.observe(grid);
+      }
+
+      startTimer();
+
+      controllers.push({
+        swap: doSwap,
+        pause: function () {
+          paused = true;
+          stopTimer();
+        },
+        resume: function () {
+          paused = false;
+          startTimer();
+        },
+        refresh: function () {
+          if (destroyed) return;
+          swappable.forEach(function (card) {
+            // Re-capture originals cleanly when language switcher updates Set A text.
+            if (card.dataset.taxSet !== 'alt') {
+              var titleEl = findTitleEl(card);
+              var descEl = findDescEl(card);
+              var iconEl = findIconEl(card);
+              if (titleEl) card.dataset.origTitle = titleEl.textContent || '';
+              if (descEl) card.dataset.origDesc = descEl.textContent || '';
+              if (iconEl) card.dataset.origIcon = iconEl.textContent || '';
+              var bg = readCardBg(card);
+              if (bg) card.dataset.origBg = bg;
+            }
+          });
+        },
+        destroy: function () {
+          destroyed = true;
+          stopTimer();
+          clearPending();
+          grid.removeEventListener('pointerenter', onEnter);
+          grid.removeEventListener('pointerleave', onLeave);
+          grid.removeEventListener('focusin', onEnter);
+          grid.removeEventListener('focusout', onFocusOut);
+          document.removeEventListener('visibilitychange', onVisibility);
+          if (io) {
+            io.disconnect();
+            io = null;
+          }
+          for (var i = 0; i < swappable.length; i++) {
+            swappable[i].style.opacity = '';
+            swappable[i].style.transform = '';
+            swappable[i].style.transition = '';
+          }
+        }
+      });
+    });
+
+    if (!controllers.length) return noop;
+
+    return {
+      swap: function () {
+        for (var i = 0; i < controllers.length; i++) controllers[i].swap();
+      },
+      pause: function () {
+        for (var i = 0; i < controllers.length; i++) controllers[i].pause();
+      },
+      resume: function () {
+        for (var i = 0; i < controllers.length; i++) controllers[i].resume();
+      },
+      refresh: function () {
+        for (var i = 0; i < controllers.length; i++) controllers[i].refresh();
+      },
+      destroy: function () {
+        for (var i = 0; i < controllers.length; i++) controllers[i].destroy();
+        controllers.length = 0;
+      }
+    };
+  }
+
+  /* -------------------------------------------------------------------------
    * 12. mountHome(opts?) / unmountHome() / reinitText(root?)
    * ---------------------------------------------------------------------- */
   var _homeState = null;
@@ -2798,6 +3168,7 @@
       if (_homeState.weightHover) _homeState.weightHover.refresh();
       if (_homeState.dualButtons) _homeState.dualButtons.refresh();
       if (_homeState.scrollScrub) _homeState.scrollScrub.refresh();
+      if (_homeState.taxSwap) _homeState.taxSwap.refresh();
     } else {
       initWeightHover(scope);
       initDualButtons(scope);
@@ -2815,6 +3186,7 @@
       'dualButtons',
       'heroMosaic',
       'scrollScrub',
+      'taxSwap',
       'foldersHover',
       'featureTilt',
       'confettiClock',
@@ -2850,6 +3222,7 @@
       dualButtons: null,
       heroMosaic: null,
       scrollScrub: null,
+      taxSwap: null,
       foldersHover: null,
       featureTilt: null,
       confettiClock: null,
@@ -2897,6 +3270,10 @@
       intervalMs: o.intervalMs
     });
     st.scrollScrub = initScrollScrub({ root: homeEl });
+    st.taxSwap = initTaxSwap({
+      root: homeEl,
+      intervalMs: o.taxSwapIntervalMs
+    });
     st.foldersHover = initFoldersHover(o.foldersContainer || safeGetEl('.lp-folders', homeEl));
     st.featureTilt = initFeatureTilt(homeEl);
     st.confettiClock = initConfettiClock(
@@ -2931,6 +3308,7 @@
     initDualButtons: initDualButtons,
     initHeroMosaic: initHeroMosaic,
     initScrollScrub: initScrollScrub,
+    initTaxSwap: initTaxSwap,
     initFoldersHover: initFoldersHover,
     initFeatureTilt: initFeatureTilt,
     initConfettiClock: initConfettiClock,
@@ -2952,6 +3330,8 @@
       computeSectionProgress: computeSectionProgress,
       computeDistractionMetrics: computeDistractionMetrics,
       computeIntroWordState: computeIntroWordState,
+      computeIntroClusterMetrics: computeIntroClusterMetrics,
+      computeOutroWordState: computeOutroWordState,
       computeWheelState: computeWheelState,
       computeRoadmapCardLayout: computeRoadmapCardLayout,
       getDualBtnAngle: getDualBtnAngle,

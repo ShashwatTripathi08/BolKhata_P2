@@ -1,22 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="BolKhata Logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="BolKhata">
   <title>BolKhata</title>
-  <!-- Crisp rounded container: high contrast on both light (#FFFDF7) and dark (#111312) themes -->
-  <rect x="6" y="6" width="108" height="108" rx="28" fill="#034F46" stroke="#1A1A1A" stroke-width="5"/>
-  <!-- Folded khata ledger page -->
-  <path d="M31 24 H70 L89 43 V90 A7 7 0 0 1 82 97 H31 A7 7 0 0 1 24 90 V31 A7 7 0 0 1 31 24 Z"
-        fill="#FFFDF7" stroke="#1A1A1A" stroke-width="4.5" stroke-linejoin="round"/>
-  <!-- Subtle left ledger binding accent -->
-  <path d="M31 26.5 H36 V94.5 H31 A4.5 4.5 0 0 1 26.5 90 V31 A4.5 4.5 0 0 1 31 26.5 Z"
-        fill="#EAD4FF"/>
-  <line x1="36" y1="24.5" x2="36" y2="96.5" stroke="#1A1A1A" stroke-width="3.5"/>
-  <!-- Folded top-right dog-ear corner in lavender -->
-  <path d="M70 24 V38 A5 5 0 0 0 75 43 H89 Z"
-        fill="#EAD4FF" stroke="#1A1A1A" stroke-width="4.5" stroke-linejoin="round"/>
-  <!-- Dynamic voice soundwave bars integrated as living khata rows -->
-  <rect x="44" y="60" width="6.5" height="15" rx="3.25" fill="#034F46"/>
-  <rect x="54.5" y="48" width="6.5" height="34" rx="3.25" fill="#1A1A1A"/>
-  <rect x="65" y="55" width="6.5" height="23" rx="3.25" fill="#034F46"/>
-  <rect x="75.5" y="62" width="6.5" height="11" rx="3.25" fill="#034F46"/>
-  <!-- Crisp ledger footer rule -->
-  <line x1="44" y1="88" x2="80" y2="88" stroke="#1A1A1A" stroke-width="3.5" stroke-linecap="round" opacity="0.22"/>
+  <rect width="120" height="120" rx="28" fill="#c4f041"/>
+  <rect x="26" y="43" width="16" height="34" rx="8" fill="#111111"/>
+  <rect x="52" y="28" width="16" height="64" rx="8" fill="#111111"/>
+  <rect x="78" y="37" width="16" height="46" rx="8" fill="#111111"/>
 </svg>

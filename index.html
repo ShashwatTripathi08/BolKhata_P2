@@ -116,6 +116,14 @@
           <p class="lp-scrub-text" id="introScrubText" data-i18n="intro_copy">BolKhata replaces messy paper registers with effortless voice entries. Speak a sale at the counter, protect it with your own voice, and send clean payment reminders in seconds.</p>
         </div>
       </div>
+      <!-- Soft blurred floating pastel cluster rising into the dark distraction band -->
+      <div class="lp-intro-cluster" aria-hidden="true">
+        <span class="lp-ic lp-ic--sky"></span>
+        <span class="lp-ic lp-ic--lime"></span>
+        <span class="lp-ic lp-ic--coral"></span>
+        <span class="lp-ic lp-ic--sage"></span>
+        <span class="lp-ic lp-ic--apricot"></span>
+      </div>
     </section>
 
     <!-- BAND 2: DARK DISTRACTION BAND (--nav-inverse: 1) -->
@@ -156,9 +164,20 @@
       </div>
 
       <div class="lp-demo-stage lp-rv">
-        <span class="lp-plate lp-plate--sky" aria-hidden="true"></span>
-        <span class="lp-plate lp-plate--coral" aria-hidden="true"></span>
-        <span class="lp-plate lp-plate--lime" aria-hidden="true"></span>
+        <!-- 6 rounded pastel backdrop plates (top 3 + bottom 3) -->
+        <span class="lp-plate lp-plate--t1" aria-hidden="true"></span>
+        <span class="lp-plate lp-plate--t2" aria-hidden="true"></span>
+        <span class="lp-plate lp-plate--t3" aria-hidden="true"></span>
+        <span class="lp-plate lp-plate--b1" aria-hidden="true"></span>
+        <span class="lp-plate lp-plate--b2" aria-hidden="true"></span>
+        <span class="lp-plate lp-plate--b3" aria-hidden="true"></span>
+
+        <!-- Floating top-right toast notification -->
+        <div class="lp-demo-toast" aria-hidden="true">
+          <span class="lp-dt-dot"></span>
+          <span>Voice entry ready</span>
+          <strong class="lp-dt-cta">Review</strong>
+        </div>
 
         <div class="lp-app-win">
           <div class="lp-app-bar">
@@ -175,8 +194,35 @@
             <span class="lp-app-dots" aria-hidden="true"><i></i><i></i><i></i></span>
           </div>
 
-          <div class="lp-app-body" id="demoAppBody">
-            <!-- Populated cleanly with abstract skeleton UI cards (zero fake customer names) -->
+          <div class="lp-app-shell">
+            <!-- Left vertical icon sidebar -->
+            <aside class="lp-app-rail" aria-hidden="true">
+              <span class="lp-rail-ico" title="Search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span>
+              <span class="lp-rail-ico is-on" title="Home"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
+              <span class="lp-rail-ico" title="Credit"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/></svg></span>
+              <span class="lp-rail-ico" title="Payments"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span>
+              <span class="lp-rail-ico" title="Stock"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/></svg></span>
+              <span class="lp-rail-ico" title="Receipts"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2V3z"/></svg></span>
+              <span class="lp-rail-ico" title="Reports"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></span>
+              <span class="lp-rail-badge mono">BK</span>
+            </aside>
+
+            <div class="lp-app-main">
+              <div class="lp-app-greet">
+                <div>
+                  <strong>Good morning, Shop Owner</strong>
+                  <span class="mut">Your counter is ready</span>
+                </div>
+                <span class="lp-app-date mono">LIVE · LOCAL</span>
+              </div>
+              <div class="lp-app-body" id="demoAppBody"></div>
+            </div>
+          </div>
+
+          <!-- Floating bottom-right Ask BolKhata orb -->
+          <div class="lp-ask-orb" aria-hidden="true">
+            <img src="assets/logo.svg" alt="" width="20" height="20">
+            <span>Ask</span>
           </div>
         </div>
       </div>
@@ -199,27 +245,65 @@
         <h2 class="lp-h2" data-i18n="tax_title">Your shop shouldn’t lose hours like this</h2>
       </div>
 
-      <div class="lp-tax-grid">
-        <div class="lp-tax-card lp-rv"><span class="mono lp-tax-idx">01</span><h3 data-i18n="tc_1">Paper Register</h3><p class="mut" data-i18n="tc_1d">Smudged pages, torn corners, zero search.</p></div>
-        <div class="lp-tax-card lp-rv"><span class="mono lp-tax-idx">02</span><h3 data-i18n="tc_2">Calculator</h3><p class="mut" data-i18n="tc_2d">Re-adding columns every closing night.</p></div>
-        <div class="lp-tax-card lp-rv"><span class="mono lp-tax-idx">03</span><h3 data-i18n="tc_3">Stock Notebook</h3><p class="mut" data-i18n="tc_3d">Out of sync with what actually sold.</p></div>
-        <div class="lp-tax-card lp-rv"><span class="mono lp-tax-idx">04</span><h3 data-i18n="tc_4">Memory</h3><p class="mut" data-i18n="tc_4d">Guessing totals when two names match.</p></div>
-        <div class="lp-tax-card lp-rv"><span class="mono lp-tax-idx">05</span><h3 data-i18n="tc_5">Manual SMS</h3><p class="mut" data-i18n="tc_5d">Typing payment links one by one.</p></div>
-        <div class="lp-tax-card lp-rv"><span class="mono lp-tax-idx">06</span><h3 data-i18n="tc_6">Spreadsheets</h3><p class="mut" data-i18n="tc_6d">Slow to tap during morning rush hour.</p></div>
+      <div class="lp-tax-swap-grid" id="lpTaxSwapGrid">
+        <!-- Row 1: cols 1, 3, 5 -->
+        <div class="lp-tax-card lp-tc-r1c1" style="--tc-bg:var(--lp-apricot)" data-alt-title="Torn Loose Slips" data-alt-desc="Small bill chits vanish under the counter." data-alt-bg="#bce6fa">
+          <span class="lp-tc-ico" aria-hidden="true">📒</span>
+          <h3 data-i18n="tc_1">Paper Register</h3>
+          <p class="mut" data-i18n="tc_1d">Smudged pages, torn corners, zero search.</p>
+        </div>
+        <div class="lp-tax-card lp-tc-r1c3" style="--tc-bg:var(--lp-steel)" data-alt-title="WhatsApp Chaos" data-alt-desc="Old balance screenshots buried in chats." data-alt-bg="#c4f041">
+          <span class="lp-tc-ico" aria-hidden="true">🧮</span>
+          <h3 data-i18n="tc_2">Calculator</h3>
+          <p class="mut" data-i18n="tc_2d">Re-adding columns every closing night.</p>
+        </div>
+        <div class="lp-tax-card lp-tc-r1c5" style="--tc-bg:var(--lp-coral)" data-alt-title="Late Tallying" data-alt-desc="Closing the counter 40 minutes late daily." data-alt-bg="#f3bd77">
+          <span class="lp-tc-ico" aria-hidden="true">📦</span>
+          <h3 data-i18n="tc_3">Stock Notebook</h3>
+          <p class="mut" data-i18n="tc_3d">Out of sync with what actually sold.</p>
+        </div>
+
+        <!-- Cols 7-8 bold stat cell (Row 1) -->
+        <div class="lp-tax-stat-cell lp-tc-stat1 mono">
+          <strong data-i18n="ts_1v">6+ books</strong>
+          <span data-i18n="ts_1l">replaced in one place</span>
+        </div>
+
+        <!-- Row 2: cols 2, 4, 6 -->
+        <div class="lp-tax-card lp-tc-r2c2" style="--tc-bg:var(--lp-sage)" data-alt-title="Wrong Account" data-alt-desc="Charging the wrong regular with the same name." data-alt-bg="#fa8e66">
+          <span class="lp-tc-ico" aria-hidden="true">🧠</span>
+          <h3 data-i18n="tc_4">Memory</h3>
+          <p class="mut" data-i18n="tc_4d">Guessing totals when two names match.</p>
+        </div>
+        <div class="lp-tax-card lp-tc-r2c4" style="--tc-bg:var(--lp-lime-light)" data-alt-title="Missed Follow-ups" data-alt-desc="Forgetting who promised to pay Friday." data-alt-bg="#9ec3d5">
+          <span class="lp-tc-ico" aria-hidden="true">💬</span>
+          <h3 data-i18n="tc_5">Manual SMS</h3>
+          <p class="mut" data-i18n="tc_5d">Typing payment links one by one.</p>
+        </div>
+        <div class="lp-tax-card lp-tc-r2c6" style="--tc-bg:var(--lp-sky)" data-alt-title="Lost Totals" data-alt-desc="Zero monthly summary without re-typing." data-alt-bg="#aac2aa">
+          <span class="lp-tc-ico" aria-hidden="true">📊</span>
+          <h3 data-i18n="tc_6">Spreadsheets</h3>
+          <p class="mut" data-i18n="tc_6d">Slow to tap during morning rush hour.</p>
+        </div>
+
+        <!-- Cols 7-8 bold stat cell (Row 2) -->
+        <div class="lp-tax-stat-cell lp-tc-stat2 mono">
+          <strong data-i18n="ts_2v">4+ hrs</strong>
+          <span data-i18n="ts_2l">lost weekly reconciling</span>
+        </div>
       </div>
 
-      <div class="lp-tax-stats mono">
-        <div><strong data-i18n="ts_1v">6+ notebooks</strong><span data-i18n="ts_1l">replaced in one place</span></div>
-        <div><strong data-i18n="ts_2v">4+ hrs</strong><span data-i18n="ts_2l">lost weekly on manual reconciliation</span></div>
-      </div>
-
-      <!-- Dashed Circular Orbital Diagram -->
+      <!-- Dashed Circular Orbital Diagram with Giant Lime Double-Loop -->
       <div class="lp-orbit-band lp-rv">
         <div class="lp-orbit-side">
           <h3 class="lp-h3" data-i18n="orb_left">Your whole ledger, in one app</h3>
         </div>
 
         <div class="lp-orbit-stage" aria-label="Connected shop tools">
+          <svg class="lp-double-loop" viewBox="0 0 260 160" fill="none" aria-hidden="true">
+            <rect x="18" y="28" width="128" height="104" rx="52" stroke="#c4f041" stroke-width="26" opacity="0.92"/>
+            <rect x="114" y="28" width="128" height="104" rx="52" stroke="#e0f661" stroke-width="22" opacity="0.88"/>
+          </svg>
           <div class="lp-orbit-circle" aria-hidden="true"></div>
           <span class="lp-orbit-chip lp-orbit-chip--1" data-i18n="oc_1">Voice</span>
           <span class="lp-orbit-chip lp-orbit-chip--2" data-i18n="oc_2">Credit</span>
@@ -240,7 +324,7 @@
         </div>
       </div>
 
-      <div class="lp-orbit-stem" aria-hidden="true"></div>
+      <div class="lp-orbit-stem" aria-hidden="true"><span class="lp-dot lp-dot--stem"></span></div>
       <div class="lp-all-card lp-rv">
         <img src="assets/logo.svg" alt="" width="28" height="28">
         <strong data-i18n="all_title">BolKhata</strong>
@@ -270,7 +354,7 @@
       </div>
 
       <div class="lp-hl-stack">
-        <!-- 1/6 Steel -->
+        <!-- 1/6 Steel: Multi-segment semicircular gauge -->
         <article class="lp-hl-card" style="--hl-idx:0;--hl-bg:var(--lp-steel)">
           <div class="lp-hl-left">
             <span class="lp-hand lp-hl-num">1/6</span>
@@ -284,15 +368,25 @@
             </div>
           </div>
           <div class="lp-hl-right">
-            <div class="lp-mock-card">
-              <div class="lp-mock-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-              <div class="lp-mock-gauge"><span></span></div>
-              <div class="lp-mock-row"><span class="mskel w60"></span><span class="mpill"></span></div>
+            <div class="lp-mock-card lp-mock-gauge-card">
+              <svg viewBox="0 0 220 124" class="lp-gauge-svg" aria-hidden="true">
+                <path d="M24 108 A86 86 0 0 1 196 108" fill="none" stroke="rgba(0,0,0,0.08)" stroke-width="18" stroke-linecap="round"/>
+                <path d="M24 108 A86 86 0 0 1 82 28" fill="none" stroke="#c4f041" stroke-width="18" stroke-linecap="round"/>
+                <path d="M90 25 A86 86 0 0 1 146 31" fill="none" stroke="#9ec3d5" stroke-width="18" stroke-linecap="round"/>
+                <path d="M154 36 A86 86 0 0 1 182 68" fill="none" stroke="#bce6fa" stroke-width="18" stroke-linecap="round"/>
+                <text x="110" y="92" text-anchor="middle" font-family="Geist Mono,monospace" font-size="24" font-weight="700" fill="#000">~3 sec</text>
+                <text x="110" y="112" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="11" fill="#555">per voice entry</text>
+              </svg>
+              <div class="lp-legend-row mono">
+                <span><i style="background:#c4f041"></i>Voice</span>
+                <span><i style="background:#9ec3d5"></i>Parse</span>
+                <span><i style="background:#bce6fa"></i>Save</span>
+              </div>
             </div>
           </div>
         </article>
 
-        <!-- 2/6 Lime -->
+        <!-- 2/6 Lime: 3-column mini status board -->
         <article class="lp-hl-card" style="--hl-idx:1;--hl-bg:var(--lp-main)">
           <div class="lp-hl-left">
             <span class="lp-hand lp-hl-num">2/6</span>
@@ -306,15 +400,26 @@
             </div>
           </div>
           <div class="lp-hl-right">
-            <div class="lp-mock-card">
-              <div class="lp-mock-row"><span class="mskel w50"></span><span class="mpill mpill--dark"></span></div>
-              <div class="lp-mock-row"><span class="mskel w70"></span><span class="mpill"></span></div>
-              <div class="lp-mock-row"><span class="mskel w40"></span><span class="mpill mpill--soft"></span></div>
+            <div class="lp-mock-card lp-mock-board">
+              <div class="mb-col">
+                <span class="mb-head mono"><i style="background:#fa8e66"></i>Pending</span>
+                <div class="mb-tile"><span class="mskel w70"></span><span class="mb-chip">Due</span></div>
+                <div class="mb-tile"><span class="mskel w50"></span><span class="mb-chip">Due</span></div>
+              </div>
+              <div class="mb-col">
+                <span class="mb-head mono"><i style="background:#f3bd77"></i>Partial</span>
+                <div class="mb-tile"><span class="mskel w60"></span><span class="mb-chip mb-chip--warm">Half</span></div>
+              </div>
+              <div class="mb-col">
+                <span class="mb-head mono"><i style="background:#c4f041"></i>Settled</span>
+                <div class="mb-tile"><span class="mskel w70"></span><span class="mb-check">✓</span></div>
+                <div class="mb-tile"><span class="mskel w50"></span><span class="mb-check">✓</span></div>
+              </div>
             </div>
           </div>
         </article>
 
-        <!-- 3/6 Coral -->
+        <!-- 3/6 Coral: Horizontal timeline Gantt bars -->
         <article class="lp-hl-card" style="--hl-idx:2;--hl-bg:var(--lp-coral)">
           <div class="lp-hl-left">
             <span class="lp-hand lp-hl-num">3/6</span>
@@ -328,15 +433,16 @@
             </div>
           </div>
           <div class="lp-hl-right">
-            <div class="lp-mock-card">
-              <div class="lp-mock-bar-line"><span class="mskel w40"></span><div class="mbar"><i style="width:76%"></i></div></div>
-              <div class="lp-mock-bar-line"><span class="mskel w50"></span><div class="mbar"><i style="width:28%"></i></div></div>
-              <div class="lp-mock-bar-line"><span class="mskel w60"></span><div class="mbar"><i style="width:54%"></i></div></div>
+            <div class="lp-mock-card lp-mock-gantt">
+              <div class="mg-line" aria-hidden="true"><span class="mg-tag mono">Today</span></div>
+              <div class="mg-row"><span class="mg-lbl">Staples</span><div class="mg-track"><i style="left:6%;width:72%;background:#aac2aa"></i></div></div>
+              <div class="mg-row"><span class="mg-lbl">Dairy</span><div class="mg-track"><i style="left:12%;width:32%;background:#fa8e66"></i><span class="mg-alert mono">Low Alert</span></div></div>
+              <div class="mg-row"><span class="mg-lbl">Pantry</span><div class="mg-track"><i style="left:18%;width:54%;background:#bce6fa"></i></div></div>
             </div>
           </div>
         </article>
 
-        <!-- 4/6 Sage -->
+        <!-- 4/6 Sage: Layered waveform spectrum match + threshold ring -->
         <article class="lp-hl-card" style="--hl-idx:3;--hl-bg:var(--lp-sage)">
           <div class="lp-hl-left">
             <span class="lp-hand lp-hl-num">4/6</span>
@@ -350,16 +456,22 @@
             </div>
           </div>
           <div class="lp-hl-right">
-            <div class="lp-mock-card lp-mock-card--center">
-              <div class="lp-mock-shield">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+            <div class="lp-mock-card lp-mock-voice">
+              <div class="mv-top">
+                <svg viewBox="0 0 64 64" class="mv-ring" aria-hidden="true">
+                  <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(0,0,0,0.1)" stroke-width="6"/>
+                  <circle cx="32" cy="32" r="26" fill="none" stroke="#000" stroke-width="6" stroke-dasharray="132 164" stroke-linecap="round" transform="rotate(-90 32 32)"/>
+                  <text x="32" y="36" text-anchor="middle" font-family="Geist Mono,monospace" font-size="13" font-weight="700" fill="#000">80%</text>
+                </svg>
+                <div><strong>Voice Match</strong><small class="mono" style="color:#555">Owner profile</small></div>
               </div>
-              <div class="lp-mock-pills"><span class="mpill mpill--dark"></span><span class="mpill mpill--dark"></span><span class="mpill mpill--dark"></span></div>
+              <div class="lp-mock-wave mv-spec"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="mv-dots mono"><span>● S1</span><span>● S2</span><span>● S3</span></div>
             </div>
           </div>
         </article>
 
-        <!-- 5/6 Apricot -->
+        <!-- 5/6 Apricot: Mini cream receipt slip + pixel QR + chat send pill -->
         <article class="lp-hl-card" style="--hl-idx:4;--hl-bg:var(--lp-apricot)">
           <div class="lp-hl-left">
             <span class="lp-hand lp-hl-num">5/6</span>
@@ -373,17 +485,20 @@
             </div>
           </div>
           <div class="lp-hl-right">
-            <div class="lp-mock-card">
-              <div class="lp-mock-receipt">
-                <span class="mskel w70"></span>
-                <span class="mskel w40"></span>
-                <div class="lp-mock-qr" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div class="lp-mock-card lp-mock-slip">
+              <div class="mslip-head"><strong class="mono">RECEIPT</strong><span class="mslip-pill">Paid</span></div>
+              <span class="mskel w70"></span>
+              <span class="mskel w50"></span>
+              <div class="mslip-perf"></div>
+              <div class="mslip-foot">
+                <div class="lp-mock-qr-sm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <span class="mslip-send mono">Send WA ↗</span>
               </div>
             </div>
           </div>
         </article>
 
-        <!-- 6/6 Sky -->
+        <!-- 6/6 Sky: Multi-line smooth chart SVG with grid, legend, A4 PDF pill -->
         <article class="lp-hl-card" style="--hl-idx:5;--hl-bg:var(--lp-sky)">
           <div class="lp-hl-left">
             <span class="lp-hand lp-hl-num">6/6</span>
@@ -397,10 +512,24 @@
             </div>
           </div>
           <div class="lp-hl-right">
-            <div class="lp-mock-card">
-              <svg viewBox="0 0 220 96" class="lp-mock-spark" aria-hidden="true">
-                <path d="M8 78 C50 66, 70 28, 114 40 C156 52, 178 18, 212 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round"/>
-                <path d="M8 86 C52 78, 76 58, 118 62 C160 66, 180 42, 212 46" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>
+            <div class="lp-mock-card lp-mock-chart">
+              <div class="mc-top">
+                <div class="lp-legend-row mono">
+                  <span><i style="background:#000"></i>Credit</span>
+                  <span><i style="background:#fa8e66"></i>Collected</span>
+                </div>
+                <span class="mc-pdf mono">A4 PDF</span>
+              </div>
+              <svg viewBox="0 0 240 102" class="lp-mock-spark" aria-hidden="true">
+                <line x1="20" y1="20" x2="232" y2="20" stroke="rgba(0,0,0,0.08)"/>
+                <line x1="20" y1="50" x2="232" y2="50" stroke="rgba(0,0,0,0.08)"/>
+                <line x1="20" y1="80" x2="232" y2="80" stroke="rgba(0,0,0,0.12)"/>
+                <path d="M22 72 C62 56, 86 24, 128 36 C168 46, 194 18, 228 24 L228 80 L22 80 Z" fill="rgba(188,230,250,0.55)"/>
+                <path d="M22 72 C62 56, 86 24, 128 36 C168 46, 194 18, 228 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M22 78 C64 70, 92 50, 134 54 C174 58, 196 38, 228 42" fill="none" stroke="#fa8e66" stroke-width="2.2" stroke-linecap="round"/>
+                <text x="22" y="96" font-family="Geist Mono,monospace" font-size="9" fill="#666">M1</text>
+                <text x="118" y="96" font-family="Geist Mono,monospace" font-size="9" fill="#666">M3</text>
+                <text x="212" y="96" font-family="Geist Mono,monospace" font-size="9" fill="#666">M6</text>
               </svg>
             </div>
           </div>
@@ -424,13 +553,13 @@
         </div>
 
         <div class="lp-folder-stack" id="lpFolderStack">
-          <a class="lp-folder-item" href="#counter" data-route="counter" style="--f-bg:var(--lp-steel)"><span class="lp-hand" data-i18n="fd_1">Credit</span><span class="mono">01</span></a>
-          <a class="lp-folder-item" href="#counter" data-route="counter" style="--f-bg:var(--lp-main)"><span class="lp-hand" data-i18n="fd_2">Payments</span><span class="mono">02</span></a>
-          <a class="lp-folder-item" href="#counter" data-route="counter" style="--f-bg:var(--lp-coral)"><span class="lp-hand" data-i18n="fd_3">Stock</span><span class="mono">03</span></a>
-          <a class="lp-folder-item" href="#reports" data-route="reports" style="--f-bg:var(--lp-apricot)"><span class="lp-hand" data-i18n="fd_4">Receipts</span><span class="mono">04</span></a>
-          <a class="lp-folder-item" href="#reports" data-route="reports" style="--f-bg:var(--lp-sky)"><span class="lp-hand" data-i18n="fd_5">Reports</span><span class="mono">05</span></a>
-          <a class="lp-folder-item" href="#manual" data-route="manual" style="--f-bg:var(--lp-sage)"><span class="lp-hand" data-i18n="fd_6">Manual</span><span class="mono">06</span></a>
-          <a class="lp-folder-item" href="#settings" data-route="settings" style="--f-bg:var(--lp-lime-light)"><span class="lp-hand" data-i18n="fd_7">Backup</span><span class="mono">07</span></a>
+          <a class="lp-folder-item lp-tab-left" href="#counter" data-route="counter" style="--f-bg:var(--lp-steel)"><span class="lp-folder-ear"><span class="lp-hand" data-i18n="fd_1">Credit</span><span class="mono">01</span></span><span class="lp-folder-body"></span></a>
+          <a class="lp-folder-item lp-tab-center" href="#counter" data-route="counter" style="--f-bg:var(--lp-main)"><span class="lp-folder-ear"><span class="lp-hand" data-i18n="fd_2">Payments</span><span class="mono">02</span></span><span class="lp-folder-body"></span></a>
+          <a class="lp-folder-item lp-tab-right" href="#counter" data-route="counter" style="--f-bg:var(--lp-coral)"><span class="lp-folder-ear"><span class="lp-hand" data-i18n="fd_3">Stock</span><span class="mono">03</span></span><span class="lp-folder-body"></span></a>
+          <a class="lp-folder-item lp-tab-left" href="#reports" data-route="reports" style="--f-bg:var(--lp-apricot)"><span class="lp-folder-ear"><span class="lp-hand" data-i18n="fd_4">Receipts</span><span class="mono">04</span></span><span class="lp-folder-body"></span></a>
+          <a class="lp-folder-item lp-tab-center" href="#reports" data-route="reports" style="--f-bg:var(--lp-sky)"><span class="lp-folder-ear"><span class="lp-hand" data-i18n="fd_5">Reports</span><span class="mono">05</span></span><span class="lp-folder-body"></span></a>
+          <a class="lp-folder-item lp-tab-right" href="#manual" data-route="manual" style="--f-bg:var(--lp-sage)"><span class="lp-folder-ear"><span class="lp-hand" data-i18n="fd_6">Manual</span><span class="mono">06</span></span><span class="lp-folder-body"></span></a>
+          <a class="lp-folder-item lp-tab-left" href="#settings" data-route="settings" style="--f-bg:var(--lp-lime-light)"><span class="lp-folder-ear"><span class="lp-hand" data-i18n="fd_7">Backup</span><span class="mono">07</span></span><span class="lp-folder-body"></span></a>
         </div>
       </div>
     </section>
@@ -529,36 +658,41 @@
             <span class="lp-hand" data-i18n="wf_kicker">Built for real counters</span>
             <h2 class="lp-h2" data-i18n="wf_title">Workflows that fit your shop</h2>
           </div>
-          <div class="lp-wf-nav">
-            <button type="button" class="lp-round-btn" id="wfPrev" aria-label="Previous workflow">←</button>
-            <span class="mono lp-wf-count" id="wfCount">01 / 04</span>
-            <button type="button" class="lp-round-btn" id="wfNext" aria-label="Next workflow">→</button>
-          </div>
         </div>
 
         <div class="lp-wf-viewport">
           <div class="lp-wf-track" id="wfTrack">
             <article class="lp-wf-card lp-grid-lines">
-              <span class="mono lp-wf-idx">01/04</span>
+              <div class="lp-wf-avatar" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 9l9-6 9 6v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21V12h6v9"/></svg></div>
               <h3 class="lp-h3" data-i18n="wf1_t">General &amp; Grocery Stores</h3>
               <p class="mut" data-i18n="wf1_d">Log daily household credit, track staples, and send monthly payment summaries without paper clutter.</p>
+              <div class="lp-wf-foot"><span class="lp-hand">Grocery</span><span class="mono">01 / 04</span></div>
             </article>
             <article class="lp-wf-card lp-grid-lines">
-              <span class="mono lp-wf-idx">02/04</span>
+              <div class="lp-wf-avatar" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M8 2h8l1 5H7l1-5z"/><path d="M7 7h10v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V7z"/></svg></div>
               <h3 class="lp-h3" data-i18n="wf2_t">Dairy &amp; Sweets</h3>
               <p class="mut" data-i18n="wf2_d">Update morning crates and regular customer balances hands-free during peak rush hours.</p>
+              <div class="lp-wf-foot"><span class="lp-hand">Dairy</span><span class="mono">02 / 04</span></div>
             </article>
             <article class="lp-wf-card lp-grid-lines">
-              <span class="mono lp-wf-idx">03/04</span>
+              <div class="lp-wf-avatar" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></div>
               <h3 class="lp-h3" data-i18n="wf3_t">Chemist &amp; Pharmacy</h3>
               <p class="mut" data-i18n="wf3_d">Keep clean timestamped records for regular families with printable A4 account statements.</p>
+              <div class="lp-wf-foot"><span class="lp-hand">Chemist</span><span class="mono">03 / 04</span></div>
             </article>
             <article class="lp-wf-card lp-grid-lines">
-              <span class="mono lp-wf-idx">04/04</span>
+              <div class="lp-wf-avatar" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></div>
               <h3 class="lp-h3" data-i18n="wf4_t">Hardware &amp; Wholesale</h3>
               <p class="mut" data-i18n="wf4_d">Track bulk stock movements, larger balances, and share instant UPI QR payment receipts.</p>
+              <div class="lp-wf-foot"><span class="lp-hand">Wholesale</span><span class="mono">04 / 04</span></div>
             </article>
           </div>
+        </div>
+
+        <div class="lp-wf-nav lp-wf-nav--edge">
+          <button type="button" class="lp-round-btn" id="wfPrev" aria-label="Previous workflow">←</button>
+          <span class="mono lp-wf-count" id="wfCount">01 / 04</span>
+          <button type="button" class="lp-round-btn" id="wfNext" aria-label="Next workflow">→</button>
         </div>
       </div>
     </section>
@@ -571,14 +705,17 @@
             <span data-i18n="pl_std">Standard</span>
             <button type="button" class="lp-spring-switch" id="planSwitch" role="switch" aria-checked="false" aria-label="Toggle Cloud Voice edition"><i></i></button>
             <span data-i18n="pl_cloud">Cloud Voice</span>
-            <span class="lp-hand lp-plan-tag" data-i18n="pl_byok">Optional BYOK</span>
+            <span class="lp-hand lp-plan-tag" id="planTag" data-i18n="pl_free_tag">100% Free Core</span>
           </div>
         </div>
 
         <div class="lp-pricing-grid">
           <div class="lp-plan-card" id="planHeroCard">
             <span class="lp-hand" id="planEyebrow">Local Browser Edition</span>
-            <div class="lp-plan-price mono" id="planPrice">₹0</div>
+            <div class="lp-plan-price-row">
+              <span class="lp-plan-price mono" id="planPrice">₹0</span>
+              <span class="lp-plan-unit" id="planPriceUnit">/ forever</span>
+            </div>
             <p id="planDesc">Your full ledger, parser, UPI QR codes, CSV exports, and printable PDFs run right in your browser.</p>
           </div>
           <div class="lp-plan-inc">
@@ -614,19 +751,19 @@
             <div class="lp-rm-arc" aria-hidden="true"></div>
             <div class="lp-rm-wheel lp-roadmap-wheel" id="lpRmWheel">
               <article class="lp-rm-card lp-roadmap-card" style="--rm-bg:var(--lp-steel);--rm-ang:-18deg" data-rm-idx="0">
-                <div class="lp-rm-top"><span class="lp-rm-num mono">01</span><span class="lp-rm-status mono">Live</span></div>
+                <div class="lp-rm-top"><span class="lp-rm-num mono">01</span><span class="lp-rm-status lp-hand">Live</span></div>
                 <div class="lp-rm-body"><h3 data-i18n="rm1_t">Voice Core &amp; Ledger</h3><ul data-i18n-list="rm1"><li>English, Hinglish &amp; Hindi parsing</li><li>Credit, payments &amp; stock tracking</li><li>8-second undo &amp; safety checks</li></ul></div>
               </article>
               <article class="lp-rm-card lp-roadmap-card" style="--rm-bg:var(--lp-apricot);--rm-ang:-6deg" data-rm-idx="1">
-                <div class="lp-rm-top"><span class="lp-rm-num mono">02</span><span class="lp-rm-status mono">Live</span></div>
+                <div class="lp-rm-top"><span class="lp-rm-num mono">02</span><span class="lp-rm-status lp-hand">Live</span></div>
                 <div class="lp-rm-body"><h3 data-i18n="rm2_t">Receipts &amp; Statements</h3><ul data-i18n-list="rm2"><li>Offline scannable UPI QR codes</li><li>Interactive tear-to-settle receipt</li><li>A4 PDF &amp; formula-safe CSV</li></ul></div>
               </article>
               <article class="lp-rm-card lp-roadmap-card" style="--rm-bg:var(--lp-sage);--rm-ang:6deg" data-rm-idx="2">
-                <div class="lp-rm-top"><span class="lp-rm-num mono">03</span><span class="lp-rm-status mono">Live</span></div>
+                <div class="lp-rm-top"><span class="lp-rm-num mono">03</span><span class="lp-rm-status lp-hand">Live</span></div>
                 <div class="lp-rm-body"><h3 data-i18n="rm3_t">Owner Voice Lock</h3><ul data-i18n-list="rm3"><li>3-sample local voice check</li><li>Salted 4–6 digit PIN override</li><li>Optional Sarvam &amp; Gemini BYOK</li></ul></div>
               </article>
               <article class="lp-rm-card lp-roadmap-card" style="--rm-bg:var(--lp-coral);--rm-ang:18deg" data-rm-idx="3">
-                <div class="lp-rm-top"><span class="lp-rm-num mono">04</span><span class="lp-rm-status mono">Up Next</span></div>
+                <div class="lp-rm-top"><span class="lp-rm-num mono">04</span><span class="lp-rm-status lp-hand">Up Next</span></div>
                 <div class="lp-rm-body"><h3 data-i18n="rm4_t">Multi-Counter Sync</h3><ul data-i18n-list="rm4"><li>Customer self-view links</li><li>Encrypted optional cloud backup</li><li>More regional Indian languages</li></ul></div>
               </article>
             </div>
