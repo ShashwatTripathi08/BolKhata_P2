@@ -559,6 +559,15 @@
       return '';
     };
 
+    const parseCsvNumber = function (raw, defaultVal) {
+      const s = String(raw == null ? '' : raw).trim();
+      if (s === '') return defaultVal;
+      // Allow optional currency symbols (₹/Rs), spaces, and grouping commas, then enforce strict number syntax
+      const cleaned = s.replace(/[₹,\s]/g, '').replace(/^rs\.?/i, '').replace(/−/g, '-');
+      if (!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(cleaned)) return NaN;
+      return Number(cleaned);
+    };
+
     const parsed = [];
     const now = Date.now();
     const VALID_RULES = ['none', 'weekly', 'biweekly', 'monthly'];
@@ -580,7 +589,7 @@
           : digits;
         const tag = getVal(cells, ['landmark', 'tag', 'note', 'address', 'area']) || '—';
         const balStr = getVal(cells, ['openingbalance', 'balance', 'bal', 'due', 'amount']);
-        const bal = balStr === '' ? 0 : Number(balStr.replace(/[^0-9.-]/g, ''));
+        const bal = parseCsvNumber(balStr, 0);
         if (!isFinite(bal)) {
           errors.push('Row ' + lineNum + ': invalid balance "' + balStr + '".');
           continue;
@@ -608,7 +617,7 @@
           : digits;
         const tag = getVal(cells, ['category', 'tag', 'note', 'address', 'type']) || 'Wholesale';
         const balStr = getVal(cells, ['amounttopay', 'openingbalance', 'balance', 'bal', 'topay', 'owed']);
-        const bal = balStr === '' ? 0 : Number(balStr.replace(/[^0-9.-]/g, ''));
+        const bal = parseCsvNumber(balStr, 0);
         if (!isFinite(bal)) {
           errors.push('Row ' + lineNum + ': invalid amount "' + balStr + '".');
           continue;
@@ -625,16 +634,16 @@
         });
       } else if (mode === 'items') {
         const unit = getVal(cells, ['unit', 'uom']) || 'pcs';
-        const stock = Number(getVal(cells, ['stock', 'qty', 'quantity']).replace(/[^0-9.-]/g, '') || 0);
-        const low = Number(getVal(cells, ['lowalert', 'low', 'minstock', 'threshold']).replace(/[^0-9.-]/g, '') || 5);
-        const maxStock = Number(getVal(cells, ['maxstock', 'max', 'capacity']).replace(/[^0-9.-]/g, '') || Math.max(20, stock * 2, low * 6));
-        const price = Number(getVal(cells, ['unitprice', 'price', 'rate']).replace(/[^0-9.-]/g, '') || 0);
+        const stock = parseCsvNumber(getVal(cells, ['stock', 'qty', 'quantity']), 0);
+        const low = parseCsvNumber(getVal(cells, ['lowalert', 'low', 'minstock', 'threshold']), 5);
+        const maxStockRaw = parseCsvNumber(getVal(cells, ['maxstock', 'max', 'capacity']), Math.max(20, (isFinite(stock) ? stock : 0) * 2, (isFinite(low) ? low : 5) * 6));
+        const price = parseCsvNumber(getVal(cells, ['unitprice', 'price', 'rate']), 0);
         const aliasRaw = getVal(cells, ['aliases', 'alias', 'keywords']);
         const al = aliasRaw
           ? aliasRaw.split(/[|;]/).map(function (a) { return a.trim().toLowerCase(); }).filter(Boolean)
           : [name.toLowerCase()];
-        if (!isFinite(stock) || !isFinite(low) || !isFinite(price)) {
-          errors.push('Row ' + lineNum + ': invalid number for stock/low/price.');
+        if (!isFinite(stock) || !isFinite(low) || !isFinite(maxStockRaw) || !isFinite(price)) {
+          errors.push('Row ' + lineNum + ': invalid number for stock/low/max/price.');
           continue;
         }
         parsed.push({
@@ -643,7 +652,7 @@
           unit: unit,
           stock: Math.max(0, +stock.toFixed(3)),
           low: Math.max(0, +low.toFixed(3)),
-          maxStock: Math.max(1, +maxStock.toFixed(3)),
+          maxStock: Math.max(1, +maxStockRaw.toFixed(3)),
           price: Math.max(0, Math.round(price * 100) / 100),
           al: al
         });

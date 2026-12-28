@@ -709,9 +709,28 @@
     return 'en';
   }
 
+  function formatLinesText(entry, lang) {
+    if (!entry || !Array.isArray(entry.lines) || !entry.lines.length) return '';
+    const parts = entry.lines.map(function (ln) {
+      const qty = Number(ln.qty) || 0;
+      const unit = ln.unit ? (' ' + ln.unit) : '';
+      const rate = Number(ln.rate) || 0;
+      const tot = Number(ln.total) || +(qty * rate).toFixed(2);
+      return ln.name + ' ' + qty + unit + ' × ' + formatInr(rate) + ' = ' + formatInr(tot);
+    });
+    const gstRate = Number(entry.gstRate) || 0;
+    const gstAmt = Number(entry.gstAmt) || 0;
+    if (gstRate > 0 || gstAmt > 0) {
+      const gstLbl = lang === 'hi' ? 'GST' : 'GST';
+      parts.push(gstLbl + (gstRate > 0 ? ' ' + gstRate + '%' : '') + ': ' + formatInr(gstAmt));
+    }
+    return parts.join(', ');
+  }
+
   function buildWhatsAppReminder(opts) {
     const o = opts || {};
     const shop = typeof o.shop === 'string' ? o.shop : ((o.shop && o.shop.shop) || 'BolKhata Store');
+    const shopGst = String(o.gst || (o.shop && o.shop.gst) || '').trim();
     const upi = String(o.upi || (o.shop && o.shop.upi) || '').trim();
     const cust = o.customer || {};
     const name = String(cust.name || 'Customer').trim();
@@ -721,7 +740,7 @@
 
     const recent = (Array.isArray(o.entries) ? o.entries : [])
       .filter(function (e) {
-        if (!e || e.type === 'stock') return false;
+        if (!e || e.type === 'stock' || e.partyType === 'supplier') return false;
         if (cust.id && e.cid) return e.cid === cust.id;
         return e.c === cust.name;
       })
@@ -743,13 +762,16 @@
         : (lang === 'hi'
             ? (e.type === 'jama' ? 'जमा' : 'उधार')
             : (e.type === 'jama' ? 'Jama' : 'Udhaar'));
-      return '• ' + formatShortDate(e.t) + ' | ' + label + ' ' + sign + formatInr(e.amt) + (e.note ? ' (' + e.note + ')' : '');
+      const breakdown = formatLinesText(e, lang);
+      const detail = breakdown || e.note || '';
+      return '• ' + formatShortDate(e.t) + ' | ' + label + ' ' + sign + formatInr(e.amt) + (detail ? ' (' + detail + ')' : '');
     });
 
+    const shopHeader = shop + (shopGst ? ' (GSTIN: ' + shopGst + ')' : '');
     let msg = '';
     if (lang === 'hi') {
       msg += 'नमस्ते ' + name + ' जी,\n';
-      msg += shop + ' से आपका खाता अपडेट:\n';
+      msg += shopHeader + ' से आपका खाता अपडेट:\n';
       if (bal > 0) msg += '\nकुल बकाया राशि: ' + formatInr(bal) + '\n';
       else if (bal < 0) msg += '\nआपका एडवांस जमा: ' + formatInr(Math.abs(bal)) + '\n';
       else msg += '\nआपका खाता पूरी तरह चुकता है। धन्यवाद!\n';
@@ -761,7 +783,7 @@
       msg += '\n\nधन्यवाद 🙏\n— ' + shop;
     } else if (lang === 'en') {
       msg += 'Hello ' + name + ',\n';
-      msg += 'Friendly balance update from ' + shop + ':\n';
+      msg += 'Friendly balance update from ' + shopHeader + ':\n';
       if (bal > 0) msg += '\nPending balance: ' + formatInr(bal) + '\n';
       else if (bal < 0) msg += '\nAdvance balance: ' + formatInr(Math.abs(bal)) + '\n';
       else msg += '\nYour balance is fully settled. Thank you!\n';
@@ -773,7 +795,7 @@
       msg += '\n\nThank you!\n— ' + shop;
     } else {
       msg += 'Namaste ' + name + ' ji,\n';
-      msg += shop + ' se aapka friendly khata reminder:\n';
+      msg += shopHeader + ' se aapka friendly khata reminder:\n';
       if (bal > 0) msg += '\nTotal Baki: ' + formatInr(bal) + '\n';
       else if (bal < 0) msg += '\nAdvance Jama: ' + formatInr(Math.abs(bal)) + '\n';
       else msg += '\nAapka hisaab clear hai. Shukriya!\n';
@@ -937,7 +959,8 @@
       if (isVoiceEntry(e)) voiceCount++;
 
       const amt = Number(e.amt) || 0;
-      if (e.type === 'udhaar') {
+      const isSupplier = e.partyType === 'supplier' || e.type === 'supplier_payment' || e.type === 'supplier_pay' || e.type === 'supplier_purchase';
+      if (!isSupplier && e.type === 'udhaar') {
         udhaar += amt;
         monthMap[mk].udhaar += amt;
         const ck = e.cid || e.c || 'Unknown';
@@ -945,7 +968,7 @@
         custMap[ck].udhaar += amt;
         custMap[ck].net += amt;
         custMap[ck].count++;
-      } else if (e.type === 'jama') {
+      } else if (!isSupplier && e.type === 'jama') {
         jama += amt;
         monthMap[mk].jama += amt;
         const ck = e.cid || e.c || 'Unknown';
@@ -1057,13 +1080,28 @@
     }
 
     const header = [
-      'Date', 'Time', 'Party', 'Phone', 'Type', 'Item', 'Qty', 'Unit', 'Note', 'Amount (INR)', 'Entry Source'
+      'Date', 'Time', 'Party', 'Phone', 'Type', 'Item', 'Qty', 'Unit', 'Note', 'Amount (INR)', 'Entry Source',
+      'Pay Method', 'GST', 'Staff', 'Items Breakdown'
     ];
     const lines = [header.map(csvQuote).join(',')];
 
     rows.forEach(function (e) {
       const phone = (e.cid && phoneById[e.cid]) || phoneByName[e.c] || '';
       const src = e.src || (e.v ? 'voice' : 'manual');
+      const payMethod = e.payMethod || '';
+      const gstAmt = Number(e.gstAmt) || 0;
+      const gstRate = Number(e.gstRate) || 0;
+      const gstCol = gstAmt > 0 ? (gstRate > 0 ? (gstRate + '% (' + gstAmt + ')') : String(gstAmt)) : (gstRate > 0 ? (gstRate + '%') : '');
+      const actor = e.actorName || '';
+      const itemsBreakdown = Array.isArray(e.lines) && e.lines.length
+        ? e.lines.map(function (ln) {
+            const q = Number(ln.qty) || 0;
+            const u = ln.unit ? (' ' + ln.unit) : '';
+            const r = Number(ln.rate) || 0;
+            const t = Number(ln.total) || +(q * r).toFixed(2);
+            return ln.name + ' ' + q + u + ' x ' + r + ' = ' + t;
+          }).join('; ')
+        : '';
       const cols = [
         formatDate(e.t),
         formatTime(e.t),
@@ -1075,7 +1113,11 @@
         e.unit || '',
         e.note || '',
         Number(e.amt) || 0,
-        src
+        src,
+        payMethod,
+        gstCol,
+        actor,
+        itemsBreakdown
       ];
       lines.push(cols.map(csvQuote).join(','));
     });
@@ -1085,6 +1127,29 @@
       rowCount: rows.length,
       label: filtered.label || 'All Time'
     };
+  }
+
+  const CSV_TEMPLATE_FALLBACKS = {
+    customers:
+      'Name,Phone,Landmark,Opening Balance,Reminder Rule\r\n' +
+      'Alex Morgan,9800001111,Main Market,250,weekly\r\n' +
+      'Jordan Lee,9800002222,East Lane,0,none\r\n',
+    suppliers:
+      'Name,Phone,Category,Amount To Pay\r\n' +
+      'City Grain Traders,9800003333,Grains & Pulses,4500\r\n' +
+      'Fresh Dairy Co,9800004444,Milk & Dairy,1200\r\n',
+    items:
+      'Name,Unit,Stock,Low Alert,Max Stock,Unit Price,Aliases\r\n' +
+      'Milk,packet,24,6,60,34,milk|dairy\r\n' +
+      'Sugar,kg,18.5,5,50,46,sugar\r\n'
+  };
+
+  function buildCsvTemplate(kind) {
+    const k = String(kind || 'customers').toLowerCase();
+    const g = typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : null);
+    const demoTemplates = (g && g.BolKhataDemo && g.BolKhataDemo.CSV_TEMPLATES) || null;
+    const raw = (demoTemplates && demoTemplates[k]) || CSV_TEMPLATE_FALLBACKS[k] || CSV_TEMPLATE_FALLBACKS.customers;
+    return raw.charCodeAt(0) === 0xfeff ? raw : ('\uFEFF' + raw);
   }
 
   function exportCsv(ledger, opts) {
@@ -1118,15 +1183,10 @@
 
   const INLINE_LOGO_SVG =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="44" height="44" aria-label="BolKhata">' +
-    '<rect x="6" y="6" width="108" height="108" rx="28" fill="#034F46" stroke="#1A1A1A" stroke-width="5"/>' +
-    '<path d="M31 24 H70 L89 43 V90 A7 7 0 0 1 82 97 H31 A7 7 0 0 1 24 90 V31 A7 7 0 0 1 31 24 Z" fill="#FFFDF7" stroke="#1A1A1A" stroke-width="4.5" stroke-linejoin="round"/>' +
-    '<path d="M31 26.5 H36 V94.5 H31 A4.5 4.5 0 0 1 26.5 90 V31 A4.5 4.5 0 0 1 31 26.5 Z" fill="#EAD4FF"/>' +
-    '<line x1="36" y1="24.5" x2="36" y2="96.5" stroke="#1A1A1A" stroke-width="3.5"/>' +
-    '<path d="M70 24 V38 A5 5 0 0 0 75 43 H89 Z" fill="#EAD4FF" stroke="#1A1A1A" stroke-width="4.5" stroke-linejoin="round"/>' +
-    '<rect x="44" y="60" width="6.5" height="15" rx="3.25" fill="#034F46"/>' +
-    '<rect x="54.5" y="48" width="6.5" height="34" rx="3.25" fill="#1A1A1A"/>' +
-    '<rect x="65" y="55" width="6.5" height="23" rx="3.25" fill="#034F46"/>' +
-    '<rect x="75.5" y="62" width="6.5" height="11" rx="3.25" fill="#034F46"/>' +
+    '<rect width="120" height="120" rx="28" fill="#c4f041"/>' +
+    '<rect x="26" y="43" width="16" height="34" rx="8" fill="#111111"/>' +
+    '<rect x="52" y="28" width="16" height="64" rx="8" fill="#111111"/>' +
+    '<rect x="78" y="37" width="16" height="46" rx="8" fill="#111111"/>' +
     '</svg>';
 
   const STATEMENT_LABELS = {
@@ -1295,7 +1355,7 @@
 
     const scopedLedger = customer
       ? allLedger.filter(function (e) {
-          if (e.type === 'stock') return false;
+          if (e.type === 'stock' || isSupplierEntry(e)) return false;
           return (e.cid && e.cid === customer.id) || e.c === customer.name;
         })
       : allLedger;
@@ -1307,7 +1367,7 @@
     let openingBal = 0;
     for (let i = 0; i < scopedLedger.length; i++) {
       const e = scopedLedger[i];
-      if (e.t < filtered.from) {
+      if (e.t < filtered.from && !isSupplierEntry(e)) {
         if (e.type === 'udhaar') openingBal += Number(e.amt) || 0;
         else if (e.type === 'jama') openingBal -= Number(e.amt) || 0;
       }
@@ -1342,16 +1402,41 @@
     let running = openingBal;
     const rowsHtml = entries.length
       ? entries.map(function (e, idx) {
-          const isCredit = e.type === 'udhaar';
-          const isPayment = e.type === 'jama';
+          const isSup = isSupplierEntry(e);
+          const isSupPay = isSupplierPayment(e);
+          const isCredit = !isSup && e.type === 'udhaar';
+          const isPayment = !isSup && e.type === 'jama';
           const amt = Number(e.amt) || 0;
           if (isCredit) running += amt;
           else if (isPayment) running -= amt;
 
           const src = e.src || (e.v ? 'voice' : 'manual');
-          const typeLabel = isCredit ? L.creditChip : (isPayment ? L.paymentChip : L.stockChip);
-          const typeCls = isCredit ? 't-credit' : (isPayment ? 't-payment' : 't-stock');
+          const typeLabel = isSup
+            ? (lang === 'hi' ? (isSupPay ? 'सप्लायर भुगतान' : 'सप्लायर खरीद')
+              : (lang === 'hinglish' ? (isSupPay ? 'Supplier Pay' : 'Supplier Bill')
+                : (isSupPay ? 'Supplier Pay' : 'Purchase')))
+            : (isCredit ? L.creditChip : (isPayment ? L.paymentChip : L.stockChip));
+          const typeCls = isSup ? (isSupPay ? 't-payment' : 't-stock') : (isCredit ? 't-credit' : (isPayment ? 't-payment' : 't-stock'));
           const desc = e.note || e.itemName || '—';
+          const linesHtml = Array.isArray(e.lines) && e.lines.length
+            ? '<div class="sub lines-sub">' + e.lines.map(function (ln) {
+                const qty = Number(ln.qty) || 0;
+                const unit = ln.unit ? (' ' + escHtml(ln.unit)) : '';
+                const rate = Number(ln.rate) || 0;
+                const tot = Number(ln.total) || +(qty * rate).toFixed(2);
+                return escHtml(ln.name) + ' · ' + qty + unit + ' × ' + escHtml(formatInr(rate)) + ' = ' + escHtml(formatInr(tot));
+              }).join('<br>') +
+              ((Number(e.gstRate) > 0 || Number(e.gstAmt) > 0)
+                ? '<br><strong>GST' + (Number(e.gstRate) > 0 ? ' ' + Number(e.gstRate) + '%' : '') + ': ' + escHtml(formatInr(Number(e.gstAmt) || 0)) + '</strong>' +
+                  (Number(e.subtotal) > 0 ? ' (Subtotal: ' + escHtml(formatInr(Number(e.subtotal))) + ')' : '')
+                : '') +
+              '</div>'
+            : ((Number(e.gstRate) > 0 || Number(e.gstAmt) > 0)
+                ? '<div class="sub">GST' + (Number(e.gstRate) > 0 ? ' ' + Number(e.gstRate) + '%' : '') + ': ' + escHtml(formatInr(Number(e.gstAmt) || 0)) + '</div>'
+                : '');
+          const metaBits = [escHtml(L.source) + ': ' + escHtml(src)];
+          if (e.payMethod) metaBits.push(escHtml(String(e.payMethod).toUpperCase()));
+          if (e.actorName && e.actorName !== 'Owner') metaBits.push(escHtml(e.actorName));
           const balCell = customer
             ? '<td class="num mono">' + escHtml(formatInr(running)) + '</td>'
             : '';
@@ -1371,7 +1456,7 @@
             '<td class="mono nowrap">' + escHtml(formatDate(e.t)) + '<div class="sub">' + escHtml(formatTime(e.t)) + '</div></td>' +
             (customer ? '' : '<td>' + escHtml(e.c || 'Store') + '</td>') +
             '<td><span class="chip ' + typeCls + '">' + typeLabel + '</span></td>' +
-            '<td>' + escHtml(desc) + '<div class="sub">' + escHtml(L.source) + ': ' + escHtml(src) + '</div></td>' +
+            '<td>' + escHtml(desc) + linesHtml + '<div class="sub">' + metaBits.join(' · ') + '</div></td>' +
             '<td class="num mono ' + (isCredit ? 'c-red' : isPayment ? 'c-green' : '') + '">' + amtCell + '</td>' +
             balCell +
             '</tr>'
@@ -1817,6 +1902,235 @@
     return { opened: false, fallback: 'download', filename: filename };
   }
 
+  /* =========================================================================
+   * 9. V5 Overdue Aging & Daily Closing Summary Helpers
+   * ========================================================================= */
+
+  function round2(n) {
+    return Math.round((Number(n) || 0) * 100) / 100;
+  }
+
+  function isSupplierEntry(e) {
+    return Boolean(
+      e && (
+        e.partyType === 'supplier' ||
+        e.type === 'supplier_payment' ||
+        e.type === 'supplier_pay' ||
+        e.type === 'supplier_purchase'
+      )
+    );
+  }
+
+  function isSupplierPayment(e) {
+    if (!e) return false;
+    if (e.type === 'supplier_payment' || e.type === 'supplier_pay') return true;
+    return e.partyType === 'supplier' && (e.type === 'jama' || e.type === 'payment' || e.dir === -1);
+  }
+
+  function getOverdueInfo(customer, ledger, now) {
+    const bal = customer ? Number(customer.bal) || 0 : 0;
+    if (!customer || bal <= 0) {
+      return { days: 0, bucket: 'none', label: '' };
+    }
+
+    const refNow = typeof now === 'number' && isFinite(now) ? now : Date.now();
+    const list = Array.isArray(ledger) ? ledger : [];
+
+    // Gather customer's credit entries sorted newest -> oldest and peel off bal
+    // so settled old credits (or manual balance reductions) never trigger false overdue flags.
+    const credits = [];
+    for (let i = 0; i < list.length; i++) {
+      const e = list[i];
+      if (!e || e.type !== 'udhaar' || isSupplierEntry(e)) continue;
+      const matches = (customer.id && e.cid) ? (e.cid === customer.id) : (e.c === customer.name);
+      if (matches && Number(e.amt) > 0 && isFinite(Number(e.t))) {
+        credits.push(e);
+      }
+    }
+    credits.sort(function (a, b) { return Number(b.t) - Number(a.t); });
+
+    let oldestUnpaidTs = null;
+    if (credits.length > 0) {
+      let remaining = bal;
+      for (let i = 0; i < credits.length; i++) {
+        const c = credits[i];
+        oldestUnpaidTs = Number(c.t);
+        remaining -= Number(c.amt) || 0;
+        if (remaining <= 0.01) break;
+      }
+      // If balance exceeds all recorded credits (e.g. imported opening balance), anchor to createdAt if older
+      if (remaining > 0.01 && customer.createdAt && Number(customer.createdAt) < oldestUnpaidTs) {
+        oldestUnpaidTs = Number(customer.createdAt);
+      }
+    } else {
+      oldestUnpaidTs = Number(customer.lt) || Number(customer.createdAt) || refNow;
+    }
+
+    const days = Math.max(0, Math.floor((refNow - oldestUnpaidTs) / 86400000));
+    let bucket = 'none';
+    if (days >= 30) bucket = '30d';
+    else if (days >= 15) bucket = '15d';
+    else if (days >= 7) bucket = '7d';
+
+    const label = bucket === 'none' ? '' : (days + 'd overdue');
+    return { days: days, bucket: bucket, label: label };
+  }
+
+  function detectPayMethod(e) {
+    const raw = String((e && e.payMethod) || '').toLowerCase().trim();
+    if (raw === 'cash') return 'cash';
+    if (raw === 'upi') return 'upi';
+    const note = String((e && e.note) || '');
+    if (/\b(upi|gpay|phonepe|paytm|bhim|qr)\b/i.test(note)) return 'upi';
+    if (/\bcash\b/i.test(note)) return 'cash';
+    return 'other';
+  }
+
+  function buildClosingSummary(state, referenceTime) {
+    const st = state || {};
+    const set = st.set || {};
+    const lang = normalizeLang(st.lang || 'en');
+    const refNow = typeof referenceTime === 'number' && isFinite(referenceTime) ? referenceTime : Date.now();
+    const dayStart = startOfDay(refNow);
+    const dayEnd = endOfDay(refNow);
+    const dateLabel = formatShortDate(refNow);
+
+    const ledger = Array.isArray(st.l) ? st.l : [];
+    const customers = Array.isArray(st.c) ? st.c : [];
+    const suppliers = Array.isArray(st.suppliers) ? st.suppliers : [];
+    const items = Array.isArray(st.i) ? st.i : [];
+
+    let todayCredit = 0;
+    let todayCollectedCash = 0;
+    let todayCollectedUpi = 0;
+    let todayCollectedOther = 0;
+    let supplierPaymentsToday = 0;
+
+    for (let i = 0; i < ledger.length; i++) {
+      const e = ledger[i];
+      if (!e || e.t < dayStart || e.t > dayEnd) continue;
+      const amt = Number(e.amt) || 0;
+      if (isSupplierPayment(e)) {
+        supplierPaymentsToday += amt;
+      } else if (!isSupplierEntry(e) && e.type === 'udhaar') {
+        todayCredit += amt;
+      } else if (!isSupplierEntry(e) && e.type === 'jama') {
+        const m = detectPayMethod(e);
+        if (m === 'cash') todayCollectedCash += amt;
+        else if (m === 'upi') todayCollectedUpi += amt;
+        else todayCollectedOther += amt;
+      }
+    }
+
+    const todayCollectedTotal = round2(todayCollectedCash + todayCollectedUpi + todayCollectedOther);
+    const todayNet = round2(todayCollectedTotal - supplierPaymentsToday);
+
+    let totalToCollect = 0;
+    let dueRemindersCount = 0;
+    for (let i = 0; i < customers.length; i++) {
+      const c = customers[i];
+      const bal = Number(c && c.bal) || 0;
+      if (bal > 0) {
+        totalToCollect += bal;
+        if (c.reminderRule && c.reminderRule !== 'none' && c.nextReminderAt != null && Number(c.nextReminderAt) <= dayEnd) {
+          dueRemindersCount++;
+        }
+      }
+    }
+
+    let totalToPay = 0;
+    for (let i = 0; i < suppliers.length; i++) {
+      const s = suppliers[i];
+      const bal = Number(s && s.bal) || 0;
+      if (bal > 0) totalToPay += bal;
+    }
+
+    const lowStockItems = items
+      .filter(function (it) { return it && Number(it.stock) <= Number(it.low); })
+      .map(function (it) {
+        return { id: it.id, name: it.name, stock: it.stock, low: it.low, unit: it.unit || '' };
+      });
+
+    todayCredit = round2(todayCredit);
+    todayCollectedCash = round2(todayCollectedCash);
+    todayCollectedUpi = round2(todayCollectedUpi);
+    todayCollectedOther = round2(todayCollectedOther);
+    supplierPaymentsToday = round2(supplierPaymentsToday);
+    totalToCollect = round2(totalToCollect);
+    totalToPay = round2(totalToPay);
+    const netPosition = round2(totalToCollect - totalToPay);
+
+    const shopName = set.shop || 'My Store';
+    const lowNames = lowStockItems.length
+      ? lowStockItems.slice(0, 6).map(function (x) { return x.name + ' (' + x.stock + (x.unit ? ' ' + x.unit : '') + ')'; }).join(', ')
+      : '';
+
+    let whatsappText = '';
+    if (lang === 'hi') {
+      whatsappText =
+        '📋 ' + shopName + ' — दैनिक क्लोज़िंग सारांश (' + dateLabel + ')\n' +
+        '• आज का उधार: ' + formatInr(todayCredit) + '\n' +
+        '• आज की जमा वसूली: ' + formatInr(todayCollectedTotal) +
+          ' (नकद: ' + formatInr(todayCollectedCash) + ', UPI: ' + formatInr(todayCollectedUpi) +
+          (todayCollectedOther > 0 ? ', अन्य: ' + formatInr(todayCollectedOther) : '') + ')\n' +
+        '• सप्लायर भुगतान: ' + formatInr(supplierPaymentsToday) + '\n' +
+        '• आज का शुद्ध नकद/UPI अंतर: ' + formatInr(todayNet) + '\n' +
+        '\nकुल लेना है: ' + formatInr(totalToCollect) +
+        '\nकुल देना है: ' + formatInr(totalToPay) +
+        '\nशुद्ध स्थिति: ' + formatInr(netPosition) +
+        '\nकम स्टॉक आइटम: ' + lowStockItems.length + (lowNames ? ' — ' + lowNames : '') +
+        '\nबाकी रिमाइंडर: ' + dueRemindersCount +
+        '\n\n— BolKhata';
+    } else if (lang === 'hinglish') {
+      whatsappText =
+        '📋 ' + shopName + ' — Daily Closing Summary (' + dateLabel + ')\n' +
+        '• Aaj ka udhaar: ' + formatInr(todayCredit) + '\n' +
+        '• Aaj ki jama vasooli: ' + formatInr(todayCollectedTotal) +
+          ' (Cash: ' + formatInr(todayCollectedCash) + ', UPI: ' + formatInr(todayCollectedUpi) +
+          (todayCollectedOther > 0 ? ', Other: ' + formatInr(todayCollectedOther) : '') + ')\n' +
+        '• Supplier payments: ' + formatInr(supplierPaymentsToday) + '\n' +
+        '• Today net: ' + formatInr(todayNet) + '\n' +
+        '\nTotal lena hai: ' + formatInr(totalToCollect) +
+        '\nTotal dena hai: ' + formatInr(totalToPay) +
+        '\nNet position: ' + formatInr(netPosition) +
+        '\nLow stock items: ' + lowStockItems.length + (lowNames ? ' — ' + lowNames : '') +
+        '\nReminders due: ' + dueRemindersCount +
+        '\n\n— BolKhata';
+    } else {
+      whatsappText =
+        '📋 ' + shopName + ' — Daily Closing Summary (' + dateLabel + ')\n' +
+        '• Today credit issued: ' + formatInr(todayCredit) + '\n' +
+        '• Today collected: ' + formatInr(todayCollectedTotal) +
+          ' (Cash: ' + formatInr(todayCollectedCash) + ', UPI: ' + formatInr(todayCollectedUpi) +
+          (todayCollectedOther > 0 ? ', Other: ' + formatInr(todayCollectedOther) : '') + ')\n' +
+        '• Supplier payments: ' + formatInr(supplierPaymentsToday) + '\n' +
+        '• Today net: ' + formatInr(todayNet) + '\n' +
+        '\nTotal to collect: ' + formatInr(totalToCollect) +
+        '\nTotal to pay: ' + formatInr(totalToPay) +
+        '\nNet position: ' + formatInr(netPosition) +
+        '\nLow stock items: ' + lowStockItems.length + (lowNames ? ' — ' + lowNames : '') +
+        '\nReminders due: ' + dueRemindersCount +
+        '\n\n— BolKhata';
+    }
+
+    return {
+      dateLabel: dateLabel,
+      todayCredit: todayCredit,
+      todayCollectedCash: todayCollectedCash,
+      todayCollectedUpi: todayCollectedUpi,
+      todayCollectedOther: todayCollectedOther,
+      todayCollectedTotal: todayCollectedTotal,
+      todayNet: todayNet,
+      supplierPaymentsToday: supplierPaymentsToday,
+      totalToCollect: totalToCollect,
+      totalToPay: totalToPay,
+      netPosition: netPosition,
+      lowStockItems: lowStockItems,
+      dueRemindersCount: dueRemindersCount,
+      whatsappText: whatsappText
+    };
+  }
+
   return {
     // QR Code Engine
     encodeQrMatrix: encodeQrMatrix,
@@ -1825,11 +2139,14 @@
     buildUpiUrl: buildUpiUrl,
     renderUpiQrSvg: renderUpiQrSvg,
     buildWhatsAppReminder: buildWhatsAppReminder,
-    // Period Analytics
+    // Period Analytics & V5 Operational Helpers
     filterByPeriod: filterByPeriod,
     summarizePeriod: summarizePeriod,
-    // Exports, Statements & Owner Guide
+    getOverdueInfo: getOverdueInfo,
+    buildClosingSummary: buildClosingSummary,
+    // Exports, Templates, Statements & Owner Guide
     buildCsv: buildCsv,
+    buildCsvTemplate: buildCsvTemplate,
     exportCsv: exportCsv,
     buildStatementHtml: buildStatementHtml,
     openPrintableStatement: openPrintableStatement,

@@ -849,6 +849,15 @@
           <input type="text" class="in store-name-in" id="storeNameInput" hidden maxlength="80" aria-label="Edit store name">
         </div>
         <div class="shop-strip__right">
+          <button type="button" class="lock-pill mono" id="staffSwitchBtn" title="Switch active staff role">
+            <span class="role-dot" id="staffRoleDot" aria-hidden="true"></span>
+            <span id="staffRoleLabel">Owner</span>
+          </button>
+          <button type="button" class="lp-pill-lite" id="remindersDueBtn">
+            <span data-i18n="btn_reminders">Reminders</span>
+            <span class="count-pill mono" id="remDueCount" hidden>0</span>
+          </button>
+          <button type="button" class="pill pill-sm cta" id="closeDayBtn" data-i18n="btn_close_day">Close Day</button>
           <a class="lock-pill mono" id="lockStatusPill" href="#settings" data-route="settings">
             <span id="lockStatusDot" class="status-dot" aria-hidden="true"></span>
             <span id="lockStatusText">Voice Lock: Off</span>
@@ -857,16 +866,78 @@
         </div>
       </div>
 
+      <!-- Weekly Backup Nudge (shown when entries > 0 and >7 days since lastBackupAt) -->
+      <div class="nudge-bar card" id="backupNudgeBar" hidden>
+        <div class="nudge-bar__copy">
+          <span class="nudge-badge mono">BACKUP</span>
+          <span id="backupNudgeText">It’s been over 7 days since your last backup. Save a copy safely on your device.</span>
+        </div>
+        <div class="nudge-bar__acts">
+          <button type="button" class="pill pill-sm cta" id="nudgeExportBtn" data-i18n="btn_export_json">Export JSON Backup</button>
+          <button type="button" class="lp-icon-btn" id="nudgeDismissBtn" aria-label="Dismiss backup reminder">✕</button>
+        </div>
+      </div>
+
+      <!-- Progressive Single-Feature Discovery Tip Strip -->
+      <div class="tip-strip card" id="nextTipStrip" hidden>
+        <div class="tip-strip__left">
+          <span class="tip-strip__kicker mono">TIP</span>
+          <strong id="tipStripTitle"></strong>
+          <span class="mut" id="tipStripDesc"></span>
+        </div>
+        <div class="tip-strip__acts">
+          <button type="button" class="pill pill-sm cta" id="tipTryBtn">Try it</button>
+          <button type="button" class="lp-pill-lite" id="tipNextBtn">Next tip</button>
+          <button type="button" class="lp-icon-btn" id="tipDismissBtn" aria-label="Dismiss tip">✕</button>
+        </div>
+      </div>
+
+      <!-- Goal-Based First-Time Welcome Card -->
+      <div class="goal-card card" id="goalWelcomeCard" hidden>
+        <div class="goal-card__head">
+          <div>
+            <span class="lp-hand" data-i18n="goal_kicker">Quick start</span>
+            <h3 data-i18n="goal_title">What do you want to start with?</h3>
+            <p class="mut" data-i18n="goal_sub">Pick one or more — we’ll open the right panel first.</p>
+          </div>
+          <button type="button" class="lp-icon-btn" id="goalSkipBtn" aria-label="Skip quick start">✕</button>
+        </div>
+        <div class="goal-grid" id="goalGrid">
+          <button type="button" class="goal-opt" data-goal="credit" aria-pressed="false">
+            <span class="goal-ico" style="background:#9ec3d5" aria-hidden="true">📒</span>
+            <strong data-i18n="goal_credit">Track Customer Credit</strong>
+          </button>
+          <button type="button" class="goal-opt" data-goal="stock" aria-pressed="false">
+            <span class="goal-ico" style="background:#fa8e66" aria-hidden="true">📦</span>
+            <strong data-i18n="goal_stock">Track Shop Stock</strong>
+          </button>
+          <button type="button" class="goal-opt" data-goal="suppliers" aria-pressed="false">
+            <span class="goal-ico" style="background:#f3bd77" aria-hidden="true">🚚</span>
+            <strong data-i18n="goal_suppliers">Track Suppliers (To Pay)</strong>
+          </button>
+          <button type="button" class="goal-opt" data-goal="reminders" aria-pressed="false">
+            <span class="goal-ico" style="background:#c4f041" aria-hidden="true">💬</span>
+            <strong data-i18n="goal_reminders">Send Payment Reminders</strong>
+          </button>
+        </div>
+        <div class="goal-card__acts">
+          <button type="button" class="pill pill-sm cta" id="goalContinueBtn" data-i18n="goal_continue">Start Using Counter →</button>
+          <button type="button" class="quiet-link" data-load-sample data-i18n="btn_load_sample">Load sample shop</button>
+        </div>
+      </div>
+
       <!-- 3 Watermarked KPI Tiles -->
       <div class="counter-kpi-grid" id="tourKpis">
         <div class="card kpi-tile kpi-tile--lime">
           <small data-i18n="kpi_credit">Total Credit Due</small>
           <b class="mono" id="kCredit">₹0</b>
+          <small class="mono kpi-sub" id="netPositionNote" hidden></small>
           <svg class="kpi-wm" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18c10-4 20-2 26 4 6-6 16-8 26-4v44c-10-4-20-2-26 4-6-6-16-8-26-4V18z"/><path d="M40 22v44"/></svg>
         </div>
         <div class="card kpi-tile">
           <small data-i18n="kpi_collected">Collected Today</small>
           <b class="mono" id="kCollected">₹0</b>
+          <small class="mono kpi-sub" id="kCollectedSplit" hidden></small>
           <svg class="kpi-wm" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="40" cy="40" r="28"/><path d="M28 41l8 8 16-18"/></svg>
         </div>
         <div class="card kpi-tile kpi-tile--apricot">
@@ -876,7 +947,7 @@
         </div>
       </div>
 
-      <!-- Collapsible Panels (BOTH minimized by default!) -->
+      <!-- 3 Collapsible Panels (ALL minimized by default!) -->
       <div class="counter-panels" id="tourPanels" data-layout="accordion">
         <div class="card cp-card" id="creditPanel">
           <div class="cp-head" role="button" tabindex="0" aria-expanded="false" data-cp="credit">
@@ -898,6 +969,12 @@
             <div class="cp-body">
               <div class="search-row">
                 <input id="custSearch" class="in" type="search" placeholder="Search customer, address, phone…" aria-label="Search customers">
+              </div>
+              <div class="filter-chips" id="custFilterChips" role="group" aria-label="Filter customers">
+                <button type="button" class="fchip is-active" data-cfilter="all" data-i18n="cf_all">All</button>
+                <button type="button" class="fchip" data-cfilter="overdue" data-i18n="cf_overdue">Overdue</button>
+                <button type="button" class="fchip" data-cfilter="advance" data-i18n="cf_advance">Advance</button>
+                <button type="button" class="fchip" data-cfilter="settled" data-i18n="cf_settled">Settled</button>
               </div>
               <div id="custList" class="cust-list"></div>
             </div>
@@ -926,10 +1003,34 @@
             </div>
           </div>
         </div>
+
+        <div class="card cp-card" id="suppliersPanel">
+          <div class="cp-head" role="button" tabindex="0" aria-expanded="false" data-cp="suppliers">
+            <div class="cp-head__left">
+              <span class="cp-ico cp-ico--apricot" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+              </span>
+              <div>
+                <h3 data-i18n="panel_suppliers">Suppliers (To Pay)</h3>
+                <span class="cp-count mono" id="supCountBadge">0 suppliers</span>
+              </div>
+            </div>
+            <div class="cp-head__right">
+              <button class="lp-pill-lite" id="addSupBtn" type="button" data-i18n="btn_add_supplier">+ Add Supplier</button>
+              <span class="cp-chev" aria-hidden="true">▾</span>
+            </div>
+          </div>
+          <div class="cp-clip">
+            <div class="cp-body">
+              <div class="sup-net-bar mono" id="supNetSummary"></div>
+              <div id="supList" class="cust-list"></div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="split-toggle-row">
-        <button type="button" class="lp-pill-lite" id="toggleBothPanelsBtn" data-i18n="btn_open_both">Open Both Side by Side</button>
+        <button type="button" class="lp-pill-lite" id="toggleBothPanelsBtn" data-i18n="btn_open_both">Open All Panels</button>
       </div>
     </div>
   </section>
@@ -995,6 +1096,8 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2V3z"/><path d="M9 8h6M9 12h6"/></svg>
             <span data-i18n="btn_preview_receipt">Preview Receipt</span>
           </button>
+          <button class="pill pill-sm pill-soft" id="voiceLogRepBtn" type="button" data-i18n="btn_voice_log">Voice Log</button>
+          <button class="pill pill-sm pill-soft" id="closeDayRepBtn" type="button" data-i18n="btn_close_day">Close Day</button>
         </div>
         <div class="export-status mono" id="exportStatus" aria-live="polite"></div>
       </div>
@@ -1164,6 +1267,11 @@
             <input type="checkbox" id="tgTheme">
             <i aria-hidden="true"></i>
           </label>
+          <label class="sw">
+            <span data-i18n="lbl_high_contrast">High-Contrast Sunlight Mode</span>
+            <input type="checkbox" id="tgHighContrast">
+            <i aria-hidden="true"></i>
+          </label>
           <div class="field-row-col">
             <span class="field-lbl" data-i18n="lbl_lang">Interface Language</span>
             <div class="rs" id="langSeg" role="radiogroup" aria-label="Interface language">
@@ -1273,7 +1381,30 @@
               <small class="mono" id="pinStatusTxt">No PIN set</small>
             </div>
           </div>
+          <div class="enroll-box bio-box">
+            <div class="enroll-head">
+              <strong data-i18n="bio_h">3. Device Fingerprint / Face Unlock (Optional WebAuthn)</strong>
+              <span class="mono mut" id="bioStatusTxt">Not enabled</span>
+            </div>
+            <p class="mut" style="margin:0;font-size:.82rem" data-i18n="bio_desc">Use your phone or laptop’s built-in lock to unlock Owner mode faster. Always falls back to your 4–6 digit Owner PIN if unavailable.</p>
+            <div class="enroll-btns">
+              <button class="pill pill-sm cta" id="bioUnlockBtn" type="button" data-i18n="btn_bio_enable">Enable Fingerprint / Face Unlock</button>
+              <button class="pill pill-sm pill-soft" id="bioDisableBtn" type="button" hidden data-i18n="btn_bio_disable">Disable</button>
+            </div>
+          </div>
           <div class="honest-alert" id="securityNote"></div>
+        </div>
+
+        <!-- Staff & Roles Card -->
+        <div class="card card-pad settings-card span-full" id="staffCard">
+          <div class="ph">
+            <div>
+              <h3 data-i18n="set_staff_h">Staff &amp; Roles</h3>
+              <small data-i18n="set_staff_sub">Add Cashier or Helper profiles with optional PIN and credit limit. Client-side counter deterrence on this device.</small>
+            </div>
+            <button class="pill pill-sm cta" id="addStaffBtn" type="button" data-i18n="btn_add_staff">+ Add Staff</button>
+          </div>
+          <div class="staff-list" id="staffList"></div>
         </div>
 
         <div class="card card-pad settings-card span-full">
@@ -1283,9 +1414,14 @@
             <button class="pill pill-sm pill-soft" id="exportJsonBtn" type="button" data-i18n="btn_export_json">Export JSON Backup</button>
             <label class="pill pill-sm pill-soft file-pill"><span data-i18n="btn_import_json">Import JSON Backup</span><input type="file" id="importJsonInput" accept="application/json,.json" hidden></label>
             <button class="pill pill-sm pill-soft" id="exportAllCsvBtn" type="button" data-i18n="btn_export_all_csv">Export CSV (All Time)</button>
+            <button class="pill pill-sm pill-soft" id="csvImportBtn" type="button" data-i18n="btn_csv_import">Bulk CSV Import</button>
+            <button class="pill pill-sm pill-soft" id="trashBinBtn" type="button">Trash Bin (0)</button>
+            <button class="pill pill-sm pill-soft" id="voiceLogSetBtn" type="button" data-i18n="btn_voice_log">Voice Audit Log</button>
+            <button class="pill pill-sm pill-soft" id="saveHomeBtn" type="button" data-i18n="btn_save_home">Save to Home Screen</button>
             <span id="resetDemoFuseMount"></span>
           </div>
           <div class="export-status mono" id="dataStatus" aria-live="polite"></div>
+          <p class="small-note mono" id="lastBackupTxt"></p>
         </div>
       </div>
     </div>
@@ -1347,6 +1483,10 @@
     </a>
     <p class="lp-footer__credit mono">Shashwat Tripathi · TCET Mumbai · Scaler × Wispr Flow Hackathon 2026</p>
     <div class="lp-footer__links">
+      <button type="button" class="lp-ft-btn" id="ftSaveHomeBtn" data-i18n="btn_save_home">Save to Home Screen</button>
+      <button type="button" class="lp-ft-btn" id="ftPrivacyBtn" data-i18n="ft_privacy">Privacy Policy</button>
+      <button type="button" class="lp-ft-btn" id="ftTermsBtn" data-i18n="ft_terms">Terms &amp; Conditions</button>
+      <button type="button" class="lp-ft-btn" id="ftCookieBtn" data-i18n="ft_cookies">Cookie Settings</button>
       <a href="https://github.com/ShashwatTripathi08" target="_blank" rel="noopener">GitHub</a>
       <a href="#manual" data-route="manual" data-i18n="nav_manual">Manual</a>
       <a href="#settings" data-route="settings" data-i18n="nav_settings">Settings</a>
@@ -1367,6 +1507,7 @@
           <button class="rs__btn" type="button" data-mlang="auto" aria-pressed="false">Auto</button>
         </div>
         <span class="trigger-badge mono" id="triggerBadge">Tap</span>
+        <button type="button" class="qbtn" id="voiceLogDockBtn" title="Voice Audit Log" aria-label="Voice Audit Log">Log</button>
       </div>
 
       <div class="dock-input-wrap">
